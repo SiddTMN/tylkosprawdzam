@@ -108,7 +108,10 @@
         }
         if (requestFailed && !issues.length) issues.push("odświeżenie nie powiodło się");
         const uncertain = result.stale || !!issues.length;
-        if (uncertain && !events.length) renderMessage("kalendarz niedostępny");
+        const hasCurrentSource = !requestFailed && Object.values(result.sources).some(source =>
+            ["fresh", "partial"].includes(source.status) && !officialSourceIsStale(source, now));
+        if (uncertain && !events.length)
+            renderMessage(hasCurrentSource ? "brak potwierdzonych wydarzeń" : "kalendarz niedostępny");
         else renderEvents(events, result.sources, officialSourceIsStale, requestFailed);
         if (uncertain) {
             container.setAttribute("data-stale", "true");

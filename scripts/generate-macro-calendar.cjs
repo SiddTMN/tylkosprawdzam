@@ -2,7 +2,6 @@
 const fs = require("node:fs/promises");
 const path = require("node:path");
 const model = require("../js/calendar-model.js");
-const { adapters, requestSource } = require("./macro-calendar/sources.cjs");
 const DEFAULT_PATH = path.join(__dirname, "../data/macro-calendar.json");
 
 function previousSnapshot(data, now) {
@@ -58,7 +57,9 @@ async function writeSnapshot(outputPath, snapshot) {
 }
 
 async function generate({ now, fetchImpl = fetch, timeoutMs, outputPath = DEFAULT_PATH,
-    sourceAdapters = adapters, onWarning = () => {} } = {}) {
+    sourceAdapters, onWarning = () => {} } = {}) {
+    const { adapters, requestSource } = require("./macro-calendar/sources.cjs");
+    const collectors = sourceAdapters || adapters;
     const clock = now === undefined ? Date.now : () => now;
     const startedAt = clock();
     const range = model.getRange(startedAt);
@@ -68,7 +69,7 @@ async function generate({ now, fetchImpl = fetch, timeoutMs, outputPath = DEFAUL
     const names = Object.keys(sources);
     const results = await Promise.all(names.map(async name => {
         try {
-            const data = await sourceAdapters[name](request, range, startedAt);
+            const data = await collectors[name](request, range, startedAt);
             if (!Array.isArray(data?.events) || typeof data.partial !== "boolean")
                 throw new Error("Invalid adapter response");
             const events = name === "TreasuryDirect" ? data.events :

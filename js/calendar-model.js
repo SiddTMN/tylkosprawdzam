@@ -232,6 +232,11 @@
             stale: now - generatedAt > MAX_AGE_MS || Boolean(sources && sourceIsStale(sources.FinanceCalendar, now)),
             partialStale: Boolean(sources && sourceIsStale(sources.TreasuryDirect, now)) };
     }
+    const officialTimeZones = { BLS: "America/New_York", BEA: "America/New_York",
+        FederalReserve: "America/New_York", Eurostat: "Europe/Luxembourg", ECB: "Europe/Berlin" };
+    const officialDayFormats = Object.fromEntries(Object.entries(officialTimeZones).map(([name, timeZone]) =>
+        [name, new Intl.DateTimeFormat("sv-SE", { timeZone, year: "numeric", month: "2-digit", day: "2-digit" })]));
+
     function officialEvent(name, record) {
         const source = Object.hasOwn(policy.sources, name) ? policy.sources[name] : null;
         const date = parseDay(record?.date);
@@ -239,12 +244,9 @@
             typeof record.name !== "string" || !record.name.trim() || record.name.length > 250)
             throw new Error("Invalid official macro release");
         const timed = record.instant !== undefined;
-        if (timed && !Number.isSafeInteger(record.instant)) throw new Error("Invalid official macro instant");
-        if (timed) {
-            const offset = record.instant - date;
-            if (offset < -14 * 60 * 60 * 1000 || offset >= 36 * 60 * 60 * 1000)
-                throw new Error("Official macro instant disagrees with release date");
-        }
+        if (timed && (!Number.isSafeInteger(record.instant) ||
+            officialDayFormats[name]?.format(record.instant) !== record.date))
+            throw new Error("Official macro instant disagrees with release date");
         const sortAt = timed ? record.instant : warsawMidnight(date);
         return {
             source: name, type: record.type, name: record.name, category: source.label,
@@ -273,7 +275,7 @@
             (checked !== null && success !== null && success > checked))
             throw new Error("Invalid official macro source metadata");
         if (s.status === "unavailable" && (s.lastSuccessAt !== null || s.coverage !== "unknown") ||
-            s.status === "stale" && (s.lastSuccessAt === null || s.coverage === "unknown") ||
+            s.status === "stale" && (checked === null || s.lastSuccessAt === null || s.coverage === "unknown") ||
             ["fresh", "partial"].includes(s.status) &&
                 (checked === null || checked !== success || s.coverage === "unknown") ||
             s.status === "partial" && s.coverage !== "limited")

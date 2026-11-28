@@ -21,7 +21,8 @@ const titles = {
         [/^U\.S\. International Trade in Goods and Services(?=,|$)/i, "usTrade"]],
     Eurostat: [[/^(?:Flash estimate inflation euro area|Inflation \(HICP\))$/i, "hicp"],
         [/^(?:Preliminary flash estimate for GDP|Flash estimate GDP and employment|GDP main aggregates and employment)(?:\s*[-–].*)?$/i, "euroGdp"],
-        [/^International trade in goods$/i, "euroTrade"]]
+        [/^International trade in goods$/i, "euroTrade"],
+        [/^Industrial producer prices, domestic market$/i, "ppi"]]
 };
 const controlNames = {
     pce: "Personal Income and Outlays", usGdp: "Gross Domestic Product",
@@ -57,7 +58,8 @@ function propertyDate(property, source) {
     const zones = source === "Eurostat" ? ["Europe/Luxembourg"] : ["US-Eastern", ET];
     if ((utc && tz) || (!utc && !zones.includes(tz))) throw new Error("Invalid or missing ICS time zone");
     const instant = zonedInstant(date, Number(hh), Number(mm), utc ? "UTC" : zones.at(-1), Number(ss));
-    return { date, instant };
+    return { date: utc ? new Intl.DateTimeFormat("sv-SE", { timeZone: zones.at(-1),
+        year: "numeric", month: "2-digit", day: "2-digit" }).format(instant) : date, instant };
 }
 
 function uniqueEvents(events) {

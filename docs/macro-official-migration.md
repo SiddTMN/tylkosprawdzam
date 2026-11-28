@@ -25,7 +25,7 @@ Test utrzymuje widoczny wynik błędu BLS i nie ponawia ani nie przekierowuje ż
 | [BEA ICS i kontrolny JSON](https://www.bea.gov/news/schedule/icalendar) | PCE, PKB i bilans handlu. Rozbieżność lub awaria źródła kontrolnego oznacza niepełne dane przy zachowaniu zwalidowanego ICS. [Prawa BEA](https://www.bea.gov/help/faq/145) |
 | [Federal Reserve](https://www.federalreserve.gov/monetarypolicy/fomccalendars.htm) | Harmonogram roczny oraz miesięczny dla decyzji, konferencji i protokołu. Godziny z miesięcznego HTML są interpretowane w America/New_York. [Prawa Fed](https://www.federalreserve.gov/disclaimer.htm) |
 | [TreasuryDirect](https://www.treasurydirect.gov/TA_WS/securities/upcoming?format=json) i [Fiscal Data](https://fiscaldata.treasury.gov/datasets/treasury-securities-auctions-data/treasury-securities-auctions-data-updated/) | Daty aukcji 2Y, 5Y, 10Y i 30Y oraz uzupełnianie brakującego pierwotnego tenoru przy wznowieniach. Krótszy horyzont Treasury ma osobny status pokrycia. [Prawa Fiscal Data](https://fiscaldata.treasury.gov/api-documentation/) |
-| [Eurostat Euro indicators ICS](https://ec.europa.eu/eurostat/o/calendars/eventsIcal?theme=0&category=2) | HICP, PKB i handel strefy euro. UID używa się tylko wewnątrz odpowiedzi. Date-only pozostaje bez godziny. [Prawa Eurostatu](https://ec.europa.eu/eurostat/help/copyright-notice) |
+| [Eurostat Euro indicators ICS](https://ec.europa.eu/eurostat/o/calendars/eventsIcal?theme=0&category=2) | HICP, PPI, PKB i handel strefy euro. UID używa się tylko wewnątrz odpowiedzi. Date-only pozostaje bez godziny. [Prawa Eurostatu](https://ec.europa.eu/eurostat/help/copyright-notice) |
 | [EBC, posiedzenia](https://www.ecb.europa.eu/press/calendars/mgcgc/html/index.en.html) i [plan tygodniowy](https://www.ecb.europa.eu/press/calendars/weekly/html/index.en.html) | Decyzja i konferencja Rady Prezesów. Godzina wymaga potwierdzenia w szczegółowym harmonogramie i jest interpretowana w Europe/Berlin. [Prawa EBC](https://www.ecb.europa.eu/services/using-our-site/disclaimer/html/index.en.html) |
 
 Panel podaje źródła i informację o dostosowaniu danych. Do artefaktu trafiają wyłącznie
@@ -63,3 +63,10 @@ sporne lub brakujące dane Treasury, usterkę jednego i wszystkich źródeł ora
 pakowanie strony po awarii. Podgląd do pobrania jest w artefakcie GitHub Actions
 `official-macro-preview`. Ten pakiet należy otworzyć przez lokalny serwer HTTP.
 Aktywacja oraz usunięcie przejściowej integracji wymagają oddzielnej akceptacji.
+
+Lokalny pełny zestaw zakończył się wynikiem 195/195. W próbie oficjalnych
+źródeł z 28 listopada godziny BLS i BEA zgadzały się z ich harmonogramami,
+a decyzja i konferencja FOMC z miesięcznym kalendarzem Fed. Data HICP
+nie zawierała godziny. EBC nie miał posiedzenia w tej próbce 14 dni.
+Wspólny workflow testowy krypto instaluje także zależności nowych testów makro,
+ponieważ nadal uruchamia pełny zestaw. Zachowuje dotychczasowy tryb testowy.

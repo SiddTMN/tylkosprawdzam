@@ -147,6 +147,11 @@ test("official mode distinguishes a verified empty window from unavailable and e
     await h.flush();
     assert.match(h.container.textContent, /brak nadchodzących wydarzeń/);
     assert.equal(h.officialStatus.hidden, true);
+    const partial = { ...sources, TreasuryDirect: { ...sources.TreasuryDirect, coverage: "limited", status: "partial" } };
+    snapshot = macro.buildOfficialSnapshot([], partial, now);
+    await h.refresh();
+    assert.match(h.container.textContent, /brak potwierdzonych wydarzeń/);
+    assert.match(h.officialStatus.firstElementChild.textContent, /niepełne dane/);
     snapshot = macro.buildOfficialSnapshot([], macro.initialOfficialSources(), now);
     await h.refresh();
     assert.match(h.container.textContent, /kalendarz niedostępny/);

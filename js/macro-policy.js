@@ -16,7 +16,7 @@
         BEA: Object.freeze({ label: "BEA", url: "https://www.bea.gov/news/schedule", types: ["pce", "usGdp", "usTrade"] }),
         FederalReserve: Object.freeze({ label: "Fed", url: "https://www.federalreserve.gov/monetarypolicy/fomccalendars.htm", types: ["fomcDecision", "fomcConference", "fomcMinutes"] }),
         TreasuryDirect: Object.freeze({ label: "U.S. Treasury", url: "https://www.treasurydirect.gov/auctions/auction-announcements/", types: ["treasury2", "treasury5", "treasury10", "treasury30"] }),
-        Eurostat: Object.freeze({ label: "Eurostat", url: "https://ec.europa.eu/eurostat/news/euro-indicators/release-calendar", types: ["hicp", "euroGdp", "euroTrade"] }),
+        Eurostat: Object.freeze({ label: "Eurostat", url: "https://ec.europa.eu/eurostat/news/euro-indicators/release-calendar", types: ["hicp", "euroGdp", "euroTrade", "ppi"] }),
         ECB: Object.freeze({ label: "EBC", url: "https://www.ecb.europa.eu/press/calendars/mgcgc/html/index.en.html", types: ["ecbDecision", "ecbConference"] })
     });
     return Object.freeze({ impact, sources });
