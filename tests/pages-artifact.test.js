@@ -28,34 +28,43 @@ test('actual Pages artifact contains dashboard dependencies and only manual cryp
   assert.deepEqual(await fs.readFile(path.join(outputPath,file)),await fs.readFile(path.join(ROOT,file)),'Changed public bytes: '+file);
  macro.parseOfficialSnapshot(JSON.parse(await fs.readFile(path.join(outputPath,'data/macro-calendar.json'),'utf8')),Date.now());
 });
-test('Pages serves only a validated unavailable state after total macro failure and publishes the rest of the site',async t=>{
+test('Pages serves the validated unavailable state after total source unavailability and publishes the rest of the site',async t=>{
  const opts=await fixture(t);
  const macroPath=path.join(opts.root,'data/macro-calendar.json');
- const invalid=Buffer.from('not JSON, private internal response');
- await fs.writeFile(macroPath,invalid);
- await buildPages({...opts,degraded:true});
+ const valid=JSON.stringify(macro.unavailableSnapshot(Date.now()));
+ await fs.writeFile(macroPath,valid);
+ await buildPages(opts);
  const raw=await fs.readFile(path.join(opts.outputPath,'data/macro-calendar.json'),'utf8');
  const result=macro.parseOfficialSnapshot(JSON.parse(raw),Date.now());
  assert.equal(result.events.length,0);
- assert.ok(Object.values(result.sources).every(s=>s.status==='unavailable'));
- assert.equal(raw.includes('private'),false);
- assert.deepEqual(await fs.readFile(macroPath),invalid);
+ assert.ok(Object.entries(result.sources).every(([id,s])=>s.status===(id==='BLS'?'disabled':'unavailable')));
+ assert.equal(await fs.readFile(macroPath,'utf8'),valid);
  for(const file of ['index.html','data/crypto-manual.json','js/app.js'])
   assert.deepEqual(await fs.readFile(path.join(opts.outputPath,file)),await fs.readFile(path.join(opts.root,file)));
 });
-test('Pages packages ages and coverage of the last validated macro records when refresh failed',async t=>{
+test('Pages rejects an invalid macro snapshot before creating an artifact',async t=>{
+ const opts=await fixture(t);
+ const macroPath=path.join(opts.root,'data/macro-calendar.json');
+ await fs.writeFile(macroPath,'not JSON, private internal response');
+ await assert.rejects(buildPages(opts),SyntaxError);
+ await assert.rejects(fs.stat(opts.outputPath),{code:'ENOENT'});
+ await fs.writeFile(macroPath,JSON.stringify({...macro.unavailableSnapshot(Date.now()),sources:{}}));
+ await assert.rejects(buildPages(opts),/Invalid.*snapshot/);
+ await assert.rejects(fs.stat(opts.outputPath),{code:'ENOENT'});
+});
+test('Pages keeps the original age and coverage of previously validated stale macro records',async t=>{
  const opts=await fixture(t),now=Date.parse('2026-11-28T12:00:00Z'),prior=now-60_000;
  const priorIso=new Date(prior).toISOString();
  const initial=macro.initialOfficialSources();
- initial.BLS={status:'fresh',coverage:'complete',lastSuccessAt:priorIso,checkedAt:priorIso};
- const event=macro.officialEvent('BLS',{type:'cpi',name:'CPI',date:'2026-12-10'});
+ initial.Eurostat={status:'stale',coverage:'complete',lastSuccessAt:priorIso,checkedAt:priorIso};
+ const event=macro.officialEvent('Eurostat',{type:'hicp',name:'HICP',date:'2026-12-10'});
  await fs.writeFile(path.join(opts.root,'data/macro-calendar.json'),
   JSON.stringify(macro.buildOfficialSnapshot([event],initial,prior)));
- await buildPages({...opts,now,degraded:true});
+ await buildPages({...opts,now});
  const result=macro.parseOfficialSnapshot(JSON.parse(await fs.readFile(path.join(opts.outputPath,'data/macro-calendar.json'),'utf8')),now);
  assert.deepEqual(result.events,[event]);
- assert.equal(result.sources.BLS.status,'stale');
- assert.equal(result.sources.BLS.lastSuccessAt,priorIso);
+ assert.equal(result.sources.Eurostat.status,'stale');
+ assert.equal(result.sources.Eurostat.lastSuccessAt,priorIso);
 });
 test('new audit files in public-looking directories never leak into the allowlisted artifact',async t=>{
  const opts=await fixture(t);

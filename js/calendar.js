@@ -2,14 +2,8 @@
     "use strict";
     const container = document.getElementById("calendar-events");
     if (!container) return;
-    const { normalizeFinanceCalendar, getRange, selectUpcoming, parseSnapshot, sourceIsStale } = MacroCalendarModel;
-    const { parseOfficialSnapshot, officialSourceIsStale, sourceLabels } = MacroCalendarModel;
-    const official = container.getAttribute("data-macro-mode") === "official";
+    const { selectUpcoming, parseOfficialSnapshot, officialSourceIsStale, sourceLabels } = MacroCalendarModel;
     const status = document.getElementById("macro-calendar-status");
-    const officialAttribution = document.getElementById("macro-official-attribution");
-    const legacyAttribution = document.getElementById("macro-legacy-attribution");
-    if (officialAttribution) officialAttribution.hidden = !official;
-    if (legacyAttribution) legacyAttribution.hidden = official;
     const TIME_ZONE = "Europe/Warsaw";
     const REFRESH_MS = 60 * 60 * 1000;
     const TIMEOUT_MS = 15000;
@@ -34,13 +28,6 @@
         }
     }
 
-    async function fetchFinanceCalendar() {
-        const { from, to } = getRange(Date.now());
-        const url = "https://www.financecalendar.com/wp-json/fc/v1/calendar" +
-            "?from=" + from + "&to=" + to + "&limit=100";
-        return { events: normalizeFinanceCalendar(await fetchJson(url)), generatedAt: Date.now(), stale: false };
-    }
-
     function element(tag, className, text) {
         const node = document.createElement(tag);
         if (className) node.className = className;
@@ -52,7 +39,7 @@
         container.replaceChildren(element("div", "calendar-loading", text));
     }
 
-    function renderEvents(events, sources, isStale = sourceIsStale, allStale = false) {
+    function renderEvents(events, sources, allStale = false) {
         // Renderer consumes only the internal event model.
         // Source validation belongs to the shared adapter.
         if (!events.length) {
@@ -85,7 +72,7 @@
             info.append(element("strong", "", event.name), element("span", "", event.category));
             row.append(date, info, element("span", "calendar-impact " + event.impact, event.impact.toUpperCase()));
             if (event.source) row.setAttribute("data-source", event.source);
-            if (sources?.[event.source] && (allStale || isStale(sources[event.source], Date.now()))) {
+            if (sources?.[event.source] && (allStale || officialSourceIsStale(sources[event.source], Date.now()))) {
                 row.setAttribute("data-stale", "true");
                 row.title = (row.title ? row.title + "; " : "") + "Ostatnie poprawne pobranie: " +
                     new Date(sources[event.source].lastSuccessAt).toLocaleString("pl-PL", { timeZone: TIME_ZONE });
@@ -101,7 +88,8 @@
         const issues = [];
         for (const [id, source] of Object.entries(result.sources)) {
             const label = sourceLabels[id].label;
-            if (source.status === "unavailable") issues.push(label + " niedostępne");
+            if (source.status === "disabled") issues.push(label + " tymczasowo wstrzymane");
+            else if (source.status === "unavailable") issues.push(label + " niedostępne");
             else if (requestFailed || officialSourceIsStale(source, now)) issues.push(label + " nieaktualne");
             else if (source.status === "partial") issues.push(label + " niepełne dane");
             else if (source.coverage === "limited") issues.push(label + " ograniczony horyzont");
@@ -112,7 +100,7 @@
             ["fresh", "partial"].includes(source.status) && !officialSourceIsStale(source, now));
         if (uncertain && !events.length)
             renderMessage(hasCurrentSource ? "brak potwierdzonych wydarzeń" : "kalendarz niedostępny");
-        else renderEvents(events, result.sources, officialSourceIsStale, requestFailed);
+        else renderEvents(events, result.sources, requestFailed);
         if (uncertain) {
             container.setAttribute("data-stale", "true");
             container.title = Object.entries(result.sources).map(([id, source]) => sourceLabels[id].label + ": " +
@@ -142,74 +130,14 @@
         }
     }
 
-    function showResult(result, stale) {
-        const events = selectUpcoming(result.events, Date.now());
-        const staleSources = result.sources ? Object.entries(result.sources)
-            .filter(([, source]) => sourceIsStale(source, Date.now())) : [];
-        // An unavailable source cannot prove that the complete future calendar is empty.
-        if ((stale || staleSources.length) && !events.length) renderMessage("kalendarz niedostępny");
-        else renderEvents(events, result.sources);
-        if (stale || staleSources.length) {
-            container.setAttribute("data-stale", "true");
-            container.title = "Odświeżenie kalendarza nie powiodło się; zachowano ostatnie poprawne dane. Aktualizacja: " +
-                new Date(result.generatedAt).toLocaleString("pl-PL", { timeZone: TIME_ZONE });
-            if (staleSources.length) container.title = staleSources.map(([name, source]) => name + ": " +
-                (source.lastSuccessAt ? "ostatnie poprawne pobranie " + new Date(source.lastSuccessAt)
-                    .toLocaleString("pl-PL", { timeZone: TIME_ZONE }) : "dane niedostępne")).join("; ");
-        } else {
-            container.removeAttribute("title");
-            container.removeAttribute("data-stale");
-        }
-    }
-
     async function updateCalendar() {
         if (refreshing) return;
         refreshing = true;
         container.setAttribute("aria-busy", "true");
-        let candidate = lastResult;
-        let snapshotLoaded = false;
-        try {
-            if (official) {
-                await updateOfficialCalendar();
-                return;
-            }
-            let result;
-            try {
-                result = parseSnapshot(await fetchJson("./data/macro-calendar.json"), Date.now());
-                snapshotLoaded = true;
-                if (!result.stale) {
-                    lastResult = result;
-                    showResult(result, false);
-                    return;
-                }
-                if (!candidate || result.generatedAt > candidate.generatedAt) candidate = result;
-            } catch (error) {
-                console.warn("Plik kalendarza niedostępny; próba FinanceCalendar:", error);
-            }
-            result = await fetchFinanceCalendar();
-            // Live fallback refreshes FinanceCalendar only; preserve trusted Treasury rows and their original freshness.
-            if (candidate?.sources) {
-                const treasuryEvents = candidate.events.filter(e => e.source === "TreasuryDirect");
-                result.events = TreasuryCalendarModel.mergeEvents(result.events.map(e => ({ ...e, source: "FinanceCalendar" })), treasuryEvents);
-                const treasurySource = { ...candidate.sources.TreasuryDirect };
-                if (!snapshotLoaded && treasurySource.lastSuccessAt) treasurySource.status = "stale";
-                result.sources = { ...candidate.sources, TreasuryDirect: treasurySource, FinanceCalendar: {
-                    endpoint: "https://www.financecalendar.com/wp-json/fc/v1/calendar", status: "fresh",
-                    checkedAt: new Date(result.generatedAt).toISOString(), lastSuccessAt: new Date(result.generatedAt).toISOString()
-                } };
-            }
-            lastResult = result;
-            showResult(result, false);
-        } catch (error) {
-            console.warn("Nie udało się pobrać kalendarza:", error);
-            if (candidate) {
-                lastResult = candidate;
-                // Never retain an expired publication row during an outage.
-                showResult(candidate, true);
-            } else renderMessage("kalendarz niedostępny");
-        } finally {
-            container.setAttribute("aria-busy", "false");
+        try { await updateOfficialCalendar(); }
+        finally {
             refreshing = false;
+            container.setAttribute("aria-busy", "false");
         }
     }
 
