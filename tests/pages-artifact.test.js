@@ -4,6 +4,7 @@ const fs=require('node:fs/promises'),path=require('node:path'),os=require('node:
 const {PUBLIC_FILES,buildPages,verifyPagesSource}=require('../scripts/build-pages.cjs');
 const {manual,event}=require('./helpers/crypto-hybrid.cjs');
 const ROOT=path.resolve(__dirname,'..');
+const macro=require('../js/calendar-model.js');
 async function list(dir,prefix=''){
  const files=[];for(const entry of await fs.readdir(dir,{withFileTypes:true})){
   const name=prefix+entry.name;if(entry.isDirectory())files.push(...await list(path.join(dir,entry.name),name+'/'));else files.push(name);
@@ -20,10 +21,41 @@ test('actual Pages artifact contains dashboard dependencies and only manual cryp
  const files=await list(outputPath),html=await fs.readFile(path.join(outputPath,'index.html'),'utf8');
  for(const match of html.matchAll(/(?:src|href)="((?:js|css)\/[^"?#]+)"/g))assert.ok(files.includes(match[1]),'Missing dashboard dependency '+match[1]);
  for(const file of ['data/macro-calendar.json','data/crypto-manual.json'])assert.ok(files.includes(file),file);
- assert.equal(files.length,14);
+ assert.equal(files.length,15);
  assert.ok(files.every(f=>f!=='data/crypto-auto.json'&&!f.startsWith('data/crypto-licenses/')));
  assert.ok(files.every(f=>!/^(?:docs|scripts|tests|\.github)\//.test(f)&&f!=='data/crypto-calendar.json'));
- for(const file of files)assert.deepEqual(await fs.readFile(path.join(outputPath,file)),await fs.readFile(path.join(ROOT,file)),'Changed public bytes: '+file);
+ for(const file of files.filter(file=>file!=='data/macro-calendar.json'))
+  assert.deepEqual(await fs.readFile(path.join(outputPath,file)),await fs.readFile(path.join(ROOT,file)),'Changed public bytes: '+file);
+ macro.parseOfficialSnapshot(JSON.parse(await fs.readFile(path.join(outputPath,'data/macro-calendar.json'),'utf8')),Date.now());
+});
+test('Pages serves only a validated unavailable state after total macro failure and publishes the rest of the site',async t=>{
+ const opts=await fixture(t);
+ const macroPath=path.join(opts.root,'data/macro-calendar.json');
+ const invalid=Buffer.from('not JSON, private internal response');
+ await fs.writeFile(macroPath,invalid);
+ await buildPages({...opts,degraded:true});
+ const raw=await fs.readFile(path.join(opts.outputPath,'data/macro-calendar.json'),'utf8');
+ const result=macro.parseOfficialSnapshot(JSON.parse(raw),Date.now());
+ assert.equal(result.events.length,0);
+ assert.ok(Object.values(result.sources).every(s=>s.status==='unavailable'));
+ assert.equal(raw.includes('private'),false);
+ assert.deepEqual(await fs.readFile(macroPath),invalid);
+ for(const file of ['index.html','data/crypto-manual.json','js/app.js'])
+  assert.deepEqual(await fs.readFile(path.join(opts.outputPath,file)),await fs.readFile(path.join(opts.root,file)));
+});
+test('Pages packages ages and coverage of the last validated macro records when refresh failed',async t=>{
+ const opts=await fixture(t),now=Date.parse('2026-11-28T12:00:00Z'),prior=now-60_000;
+ const priorIso=new Date(prior).toISOString();
+ const initial=macro.initialOfficialSources();
+ initial.BLS={status:'fresh',coverage:'complete',lastSuccessAt:priorIso,checkedAt:priorIso};
+ const event=macro.officialEvent('BLS',{type:'cpi',name:'CPI',date:'2026-12-10'});
+ await fs.writeFile(path.join(opts.root,'data/macro-calendar.json'),
+  JSON.stringify(macro.buildOfficialSnapshot([event],initial,prior)));
+ await buildPages({...opts,now,degraded:true});
+ const result=macro.parseOfficialSnapshot(JSON.parse(await fs.readFile(path.join(opts.outputPath,'data/macro-calendar.json'),'utf8')),now);
+ assert.deepEqual(result.events,[event]);
+ assert.equal(result.sources.BLS.status,'stale');
+ assert.equal(result.sources.BLS.lastSuccessAt,priorIso);
 });
 test('new audit files in public-looking directories never leak into the allowlisted artifact',async t=>{
  const opts=await fixture(t);

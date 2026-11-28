@@ -1,8 +1,9 @@
 // Shared browser/generator model. No DOM or network access.
 (function (root, factory) {
-    if (typeof module === "object" && module.exports) module.exports = factory(require("./treasury-model.js"));
-    else root.MacroCalendarModel = factory(root.TreasuryCalendarModel);
-})(typeof globalThis !== "undefined" ? globalThis : this, (treasury) => {
+    if (typeof module === "object" && module.exports) module.exports =
+        factory(require("./treasury-model.js"), require("./macro-policy.js"));
+    else root.MacroCalendarModel = factory(root.TreasuryCalendarModel, root.MacroCalendarPolicy);
+})(typeof globalThis !== "undefined" ? globalThis : this, (treasury, policy) => {
     "use strict";
     const TIME_ZONE = "Europe/Warsaw";
     const DAY_MS = 86400000;
@@ -231,6 +232,115 @@
             stale: now - generatedAt > MAX_AGE_MS || Boolean(sources && sourceIsStale(sources.FinanceCalendar, now)),
             partialStale: Boolean(sources && sourceIsStale(sources.TreasuryDirect, now)) };
     }
+    const officialTimeZones = { BLS: "America/New_York", BEA: "America/New_York",
+        FederalReserve: "America/New_York", Eurostat: "Europe/Luxembourg", ECB: "Europe/Berlin" };
+    const officialDayFormats = Object.fromEntries(Object.entries(officialTimeZones).map(([name, timeZone]) =>
+        [name, new Intl.DateTimeFormat("sv-SE", { timeZone, year: "numeric", month: "2-digit", day: "2-digit" })]));
+
+    function officialEvent(name, record) {
+        const source = Object.hasOwn(policy.sources, name) ? policy.sources[name] : null;
+        const date = parseDay(record?.date);
+        if (!source?.types.includes(record?.type) || date === null ||
+            typeof record.name !== "string" || !record.name.trim() || record.name.length > 250)
+            throw new Error("Invalid official macro release");
+        const timed = record.instant !== undefined;
+        if (timed && (!Number.isSafeInteger(record.instant) ||
+            officialDayFormats[name]?.format(record.instant) !== record.date))
+            throw new Error("Official macro instant disagrees with release date");
+        const sortAt = timed ? record.instant : warsawMidnight(date);
+        return {
+            source: name, type: record.type, name: record.name, category: source.label,
+            date: record.date, impact: policy.impact[record.type], kind: timed ? "timed" : "unknown-time",
+            sortAt, expiresAt: timed ? sortAt : warsawMidnight(date + DAY_MS)
+        };
+    }
+
+    function officialSourceIsStale(source, now) {
+        return source.status === "stale" || (source.lastSuccessAt !== null &&
+            now - parseTimestamp(source.lastSuccessAt) > MAX_AGE_MS);
+    }
+
+    function initialOfficialSources() {
+        return Object.fromEntries(Object.keys(policy.sources).map(name => [name, {
+            status: "unavailable", coverage: "unknown", checkedAt: null, lastSuccessAt: null
+        }]));
+    }
+
+    function validateOfficialSource(s, generatedAt) {
+        const checked = parseTimestamp(s?.checkedAt), success = parseTimestamp(s?.lastSuccessAt);
+        if (!s || !["fresh", "partial", "stale", "unavailable"].includes(s.status) ||
+            !["complete", "limited", "unknown"].includes(s.coverage) ||
+            (s.checkedAt !== null && (checked === null || checked > generatedAt)) ||
+            (s.lastSuccessAt !== null && (success === null || success > generatedAt)) ||
+            (checked !== null && success !== null && success > checked))
+            throw new Error("Invalid official macro source metadata");
+        if (s.status === "unavailable" && (s.lastSuccessAt !== null || s.coverage !== "unknown") ||
+            s.status === "stale" && (checked === null || s.lastSuccessAt === null || s.coverage === "unknown") ||
+            ["fresh", "partial"].includes(s.status) &&
+                (checked === null || checked !== success || s.coverage === "unknown") ||
+            s.status === "partial" && s.coverage !== "limited")
+            throw new Error("Inconsistent official macro source status");
+        return { status: s.status, coverage: s.coverage, checkedAt: s.checkedAt, lastSuccessAt: s.lastSuccessAt };
+    }
+
+    function officialTreasuryEvent(event, checkedAt) {
+        const normalized = treasury.validateEvent(event, checkedAt);
+        const evidence = event.tenorEvidence;
+        if (evidence !== null && (!evidence || evidence.source !== "FiscalData" || !normalized.reopening ||
+            parseDay(evidence.issueDate) === null || evidence.issueDate >= normalized.auctionDate ||
+            parseDay(evidence.issueDate) > checkedAt))
+            throw new Error("Invalid Fiscal Data tenor evidence");
+        return { ...normalized, tenorEvidence: evidence === null ? null : { source: "FiscalData", issueDate: evidence.issueDate } };
+    }
+
+    function parseOfficialSnapshot(data, now) {
+        const generatedAt = parseTimestamp(data?.generatedAt);
+        const from = parseDay(data?.range?.from), to = parseDay(data?.range?.to);
+        const names = Object.keys(policy.sources);
+        if (data?.schemaVersion !== 3 || data.source !== "official-macro" ||
+            data.queryTimezone !== "UTC" || data.displayTimezone !== TIME_ZONE ||
+            generatedAt === null || generatedAt > now + 5 * 60 * 1000 ||
+            from === null || to !== from + 14 * DAY_MS || getRange(generatedAt).from !== data.range.from ||
+            now >= warsawMidnight(to + DAY_MS) ||
+            !data.sources || Object.keys(data.sources).length !== names.length ||
+            !Array.isArray(data.events) || data.events.length > 300)
+            throw new Error("Invalid or expired official macro snapshot");
+        const sources = Object.fromEntries(names.map(name => [name, validateOfficialSource(data.sources[name], generatedAt)]));
+        const seen = new Set();
+        const events = data.events.map(event => {
+            const s = event && Object.hasOwn(sources, event.source) ? sources[event.source] : null;
+            if (!s || s.lastSuccessAt === null || !["high", "medium"].includes(event.impact) ||
+                !Number.isSafeInteger(event.sortAt) || !Number.isSafeInteger(event.expiresAt) ||
+                event.sortAt < warsawMidnight(from) || event.sortAt >= warsawMidnight(to + DAY_MS) ||
+                (event.kind === "timed" ? event.expiresAt < generatedAt : event.expiresAt <= generatedAt))
+                throw new Error("Invalid event in official macro snapshot");
+            const normalized = event.source === "TreasuryDirect"
+                ? officialTreasuryEvent(event, parseTimestamp(s.lastSuccessAt))
+                : officialEvent(event.source, { ...event, instant: event.kind === "timed" ? event.sortAt : undefined });
+            if (Object.keys(normalized).some(key => key !== "tenorEvidence" && normalized[key] !== event[key]))
+                throw new Error("Inconsistent event in official macro snapshot");
+            const id = normalized.id || JSON.stringify([normalized.source, normalized.type, normalized.name, normalized.sortAt]);
+            if (seen.has(id)) throw new Error("Duplicate official macro event");
+            seen.add(id);
+            return normalized;
+        });
+        return { events, sources, generatedAt,
+            stale: now - generatedAt > MAX_AGE_MS || Object.values(sources).some(source => officialSourceIsStale(source, now)) };
+    }
+
+    function buildOfficialSnapshot(events, sources, now) {
+        const range = getRange(now);
+        const from = warsawMidnight(parseDay(range.from)), end = warsawMidnight(parseDay(range.to) + DAY_MS);
+        const snapshot = {
+            schemaVersion: 3, source: "official-macro", generatedAt: new Date(now).toISOString(),
+            queryTimezone: "UTC", displayTimezone: TIME_ZONE, range, sources,
+            events: selectUpcoming(events, now, Infinity).filter(event => event.sortAt >= from && event.sortAt < end)
+        };
+        parseOfficialSnapshot(snapshot, now);
+        return snapshot;
+    }
+
     return { normalizeFinanceCalendar, getRange, selectUpcoming, buildSnapshot, buildCombinedSnapshot,
-        parseSnapshot, sourceIsStale, MAX_AGE_MS };
+        parseSnapshot, sourceIsStale, MAX_AGE_MS, officialEvent, officialSourceIsStale, initialOfficialSources,
+        parseOfficialSnapshot, buildOfficialSnapshot, sourceLabels: policy.sources };
 });

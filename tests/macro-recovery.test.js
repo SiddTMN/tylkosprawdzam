@@ -7,7 +7,7 @@ const path = require("node:path");
 // Relevant fields from the official upcoming endpoint, retrieved 2026-11-05.
 const current = require("./fixtures/treasury-upcoming-2026-11-05.json");
 const { ENDPOINT, normalizeTreasury, validateEvent } = require("../js/treasury-model.js");
-const { generate } = require("../scripts/generate-macro-calendar.cjs");
+const { generate } = require("../scripts/macro-calendar/legacy-generator.cjs");
 const { parseSnapshot } = require("../js/calendar-model.js");
 const now = Date.parse("2026-11-05T10:00:00Z");
 const response = payload => ({ ok: true, json: async () => structuredClone(payload) });

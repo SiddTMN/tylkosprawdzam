@@ -18,8 +18,8 @@ on:
     paths:
       - 'index.html'
       - 'css/**'
-      - 'data/**'
       - 'js/**'
+      - 'data/**'
       - 'scripts/**'
       - 'tests/**'
       - '.github/workflows/macro-calendar.yml'
@@ -27,14 +27,13 @@ on:
 permissions:
   contents: read
 
+# One serialized path for both scheduled updates and site changes.
 concurrency:
   group: calendar-data-${{ github.ref }}
   cancel-in-progress: false
 
 jobs:
   crypto-calendar-test:
-    # Branch-only bridge: the registered workflow can dispatch the separate test
-    # before its own workflow_dispatch becomes available on the default branch.
     if: github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/feature/crypto-calendar'
     uses: ./.github/workflows/crypto-calendar-test.yml
 
@@ -42,41 +41,70 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:
-      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09
         with:
           persist-credentials: false
-      - uses: actions/setup-node@a0853c24544627f65ddf259abe73b1d18a591444 # v5
+      - uses: actions/setup-node@a0853c24544627f65ddf259abe73b1d18a591444
         with:
           node-version: '24'
-      - name: Install pinned ICS parser
-        run: npm ci --prefix docs/crypto-calendar-stage1 --ignore-scripts --no-audit --no-fund
+      - name: Install pinned test dependencies
+        run: |
+          npm ci --prefix docs/crypto-calendar-stage1 --ignore-scripts --no-audit --no-fund
+          npm ci --prefix scripts/macro-calendar --ignore-scripts --no-audit --no-fund
       - name: Test calendar and generator
         run: node --test tests/*.test.js
 
-  build:
-    if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
+  preview:
+    if: github.event_name == 'pull_request'
+    needs: test
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@a0853c24544627f65ddf259abe73b1d18a591444
+        with:
+          node-version: '24'
+      - run: npm ci --prefix scripts/macro-calendar --ignore-scripts --no-audit --no-fund
+      - name: Generate official data for preview
+        run: node scripts/generate-macro-calendar.cjs
+      - name: Package review-only preview
+        run: node scripts/build-pages.cjs "$RUNNER_TEMP/macro-preview"
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: official-macro-preview
+          path: ${{ runner.temp }}/macro-preview
+          if-no-files-found: error
+
+  refresh:
+    if: github.ref == 'refs/heads/main' && (github.event_name == 'schedule' || github.event_name == 'workflow_dispatch')
     needs: test
     runs-on: ubuntu-latest
     timeout-minutes: 5
     permissions:
       contents: write
-      pages: read
     steps:
-      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09
         with:
           ref: main
-      - uses: actions/setup-node@a0853c24544627f65ddf259abe73b1d18a591444 # v5
+      - uses: actions/setup-node@a0853c24544627f65ddf259abe73b1d18a591444
         with:
           node-version: '24'
-      # Main may have advanced while the run was queued. Test checked-out code too.
-      - name: Install pinned ICS parser
-        run: npm ci --prefix docs/crypto-calendar-stage1 --ignore-scripts --no-audit --no-fund
+      - name: Install pinned test dependencies
+        run: |
+          npm ci --prefix docs/crypto-calendar-stage1 --ignore-scripts --no-audit --no-fund
+          npm ci --prefix scripts/macro-calendar --ignore-scripts --no-audit --no-fund
       - name: Test current main
         run: node --test tests/*.test.js
-      - name: Generate FinanceCalendar and TreasuryDirect JSON
+      - name: Generate official macro data
+        if: vars.MACRO_OFFICIAL_SOURCES == 'true'
+        run: node scripts/generate-macro-calendar.cjs
+      - name: Refresh transitional calendar
+        if: vars.MACRO_OFFICIAL_SOURCES != 'true'
         env:
           FINANCE_CALENDAR_API_KEY: ${{ secrets.FINANCE_CALENDAR_API_KEY }}
-        run: node scripts/generate-macro-calendar.cjs
+        run: node scripts/macro-calendar/legacy-generator.cjs
       - name: Commit only validated calendar data
         run: |
           git add -- data/macro-calendar.json
@@ -84,26 +112,53 @@ jobs:
             git config user.name 'github-actions[bot]'
             git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
             git commit -m 'Update macro calendar data'
-            # Fail on concurrent changes; never force-push or overwrite newer code.
+            # Concurrent code changes cause a non-fast-forward failure.
             git push origin HEAD:main
           fi
-      # Read-only guard: configure-pages must never silently change site settings.
-      # Macro generation/commit above remains available while publication is blocked.
+      - name: Report a total official source outage
+        if: vars.MACRO_OFFICIAL_SOURCES == 'true'
+        run: node scripts/generate-macro-calendar.cjs --check-availability
+
+  build:
+    if: always() && !cancelled() && github.event_name != 'pull_request' && github.ref == 'refs/heads/main' && needs.test.result == 'success'
+    needs: [test, refresh]
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: read
+      pages: read
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09
+        with:
+          ref: main
+          persist-credentials: false
+      - uses: actions/setup-node@a0853c24544627f65ddf259abe73b1d18a591444
+        with:
+          node-version: '24'
+      - name: Install pinned test dependencies
+        run: |
+          npm ci --prefix docs/crypto-calendar-stage1 --ignore-scripts --no-audit --no-fund
+          npm ci --prefix scripts/macro-calendar --ignore-scripts --no-audit --no-fund
+      - name: Test current main
+        run: node --test tests/*.test.js
       - name: Require a single GitHub Actions Pages source
         env:
           GH_TOKEN: ${{ github.token }}
         run: node scripts/build-pages.cjs --check-source
       - name: Configure existing Pages site
-        uses: actions/configure-pages@983d7736d9b0ae728b81ab479565c72886d7745b # v5
+        uses: actions/configure-pages@983d7736d9b0ae728b81ab479565c72886d7745b
       - name: Package public site
+        env:
+          MACRO_LEGACY: ${{ vars.MACRO_OFFICIAL_SOURCES != 'true' }}
+          MACRO_REFRESH_FAILED: ${{ needs.refresh.result == 'failure' }}
         run: node scripts/build-pages.cjs "$RUNNER_TEMP/pages-site"
-      # GITHUB_TOKEN pushes do not trigger another Pages build: deploy directly.
       - name: Upload Pages artifact
-        uses: actions/upload-pages-artifact@56afc609e74202658d3ffba0e8f6dda462b719fa # v3
+        uses: actions/upload-pages-artifact@56afc609e74202658d3ffba0e8f6dda462b719fa
         with:
           path: ${{ runner.temp }}/pages-site
 
   deploy:
+    if: always() && !cancelled() && needs.build.result == 'success' && github.ref == 'refs/heads/main'
     needs: build
     runs-on: ubuntu-latest
     timeout-minutes: 10
@@ -116,4 +171,4 @@ jobs:
     steps:
       - name: Deploy updated site
         id: deployment
-        uses: actions/deploy-pages@d6db90164ac5ed86f2b6aed7e0febac5b3c0c03e # v4
+        uses: actions/deploy-pages@d6db90164ac5ed86f2b6aed7e0febac5b3c0c03e

@@ -1,94 +1,124 @@
 "use strict";
 const fs = require("node:fs/promises");
 const path = require("node:path");
-const { parseSnapshot, getRange, normalizeFinanceCalendar, buildCombinedSnapshot } = require("../js/calendar-model.js");
-const { ENDPOINT, normalizeTreasury } = require("../js/treasury-model.js");
-const FINANCE_ENDPOINT = "https://www.financecalendar.com/wp-json/fc/v1/calendar";
+const model = require("../js/calendar-model.js");
+const DEFAULT_PATH = path.join(__dirname, "../data/macro-calendar.json");
 
-async function fetchJson(url, fetchImpl, timeoutMs, headers = {}) {
-    const controller = new AbortController();
-    const timeout = setTimeout(() => controller.abort(), timeoutMs);
+function previousSnapshot(data, now) {
     try {
-        const response = await fetchImpl(url, { signal: controller.signal, redirect: "error",
-            headers: { Accept: "application/json", ...headers } });
-        if (!response.ok) throw new Error("Calendar source HTTP " + response.status);
-        return await response.json();
-    } finally {
-        clearTimeout(timeout);
-    }
+        if (data?.schemaVersion === 3) return model.parseOfficialSnapshot(data, now);
+        if (data?.schemaVersion !== 2) return null;
+        const previous = model.parseSnapshot(data, now);
+        const sources = model.initialOfficialSources();
+        const oldTreasury = previous.sources.TreasuryDirect;
+        if (oldTreasury.lastSuccessAt !== null) sources.TreasuryDirect = {
+            status: "stale", coverage: "limited",
+            checkedAt: oldTreasury.checkedAt, lastSuccessAt: oldTreasury.lastSuccessAt
+        };
+        const events = previous.events.filter(event => event.source === "TreasuryDirect")
+            .map(event => ({ ...event, tenorEvidence: null }));
+        return { events, sources };
+    } catch { return null; }
 }
 
-async function readPrevious(outputPath, now) {
-    try { return parseSnapshot(JSON.parse(await fs.readFile(outputPath, "utf8")), now); }
-    catch { return null; } // Missing, corrupt or expired snapshots never become trusted fallback data.
-}
-
-function financeEvents(payload) {
-    const records = Array.isArray(payload) ? payload : payload?.events;
-    if (!Array.isArray(records) || records.length > 100) throw new Error("Invalid FinanceCalendar envelope");
-    for (const record of records) normalizeFinanceCalendar([record]);
-    return normalizeFinanceCalendar(payload);
-}
-
-async function generate({ now = Date.now(), fetchImpl = fetch,
-    outputPath = path.join(__dirname, "../data/macro-calendar.json"), timeoutMs = 15000,
-    financeApiKey = process.env.FINANCE_CALENDAR_API_KEY,
-    onWarning = () => {} } = {}) {
-    const { from, to } = getRange(now);
-    const previous = await readPrevious(outputPath, now);
-    const results = await Promise.allSettled([
-        fetchJson(FINANCE_ENDPOINT + "?from=" + from + "&to=" + to + "&limit=100", fetchImpl, timeoutMs,
-            financeApiKey ? { "X-API-Key": financeApiKey } : {})
-            .then(financeEvents),
-        fetchJson(ENDPOINT, fetchImpl, timeoutMs).then(payload => normalizeTreasury(payload, now))
-    ]);
-    const sources = {};
-    const lists = {};
-    const checkedAt = new Date(now).toISOString();
-    for (const [index, name] of ["FinanceCalendar", "TreasuryDirect"].entries()) {
-        const result = results[index];
-        const endpoint = index === 0 ? FINANCE_ENDPOINT : ENDPOINT;
-        if (result.status === "fulfilled") {
-            sources[name] = { endpoint, status: "fresh", checkedAt, lastSuccessAt: checkedAt };
-            lists[name] = result.value;
-        } else {
-            const cachedAt = previous?.sources
-                ? previous.sources[name]?.lastSuccessAt
-                : name === "FinanceCalendar" && previous ? new Date(previous.generatedAt).toISOString() : null;
-            if (cachedAt) {
-                lists[name] = previous.events.filter(e => (e.source || "FinanceCalendar") === name);
-                sources[name] = { endpoint, status: "stale", checkedAt, lastSuccessAt: cachedAt };
-            } else {
-                lists[name] = [];
-                sources[name] = { endpoint, status: "unavailable", checkedAt, lastSuccessAt: null };
-            }
-            onWarning(name + ": " + result.reason.message + "; " + sources[name].status);
+function fallbackSnapshot(data, now) {
+    const previous = previousSnapshot(data, now);
+    const sources = model.initialOfficialSources();
+    if (previous) {
+        for (const [name, prior] of Object.entries(previous.sources)) {
+            if (prior.lastSuccessAt !== null) sources[name] = { ...prior, status: "stale" };
         }
     }
-    // Either source can recover independently, including on a clean checkout.
-    if (Object.values(sources).every(source => source.status === "unavailable"))
-        throw results[0].reason;
-    const snapshot = buildCombinedSnapshot(lists.FinanceCalendar, lists.TreasuryDirect, sources, now);
-    if (!snapshot.events.length && Object.values(sources).every(source => source.status !== "fresh"))
-        throw new Error("All macro sources failed and no upcoming cached events remain");
-    let temporaryPath;
-    try {
-        await fs.mkdir(path.dirname(outputPath), { recursive: true });
-        temporaryPath = outputPath + ".tmp-" + process.pid;
-        await fs.writeFile(temporaryPath, JSON.stringify(snapshot, null, 2) + "\n", "utf8");
-        await fs.rename(temporaryPath, outputPath);
-        temporaryPath = null;
-        return snapshot;
-    } finally {
-        if (temporaryPath) await fs.rm(temporaryPath, { force: true });
+    return model.buildOfficialSnapshot(previous?.events || [], sources, now);
+}
+
+async function readPrevious(outputPath) {
+    try { return JSON.parse(await fs.readFile(outputPath, "utf8")); }
+    catch (error) {
+        if (error instanceof SyntaxError || error.code === "ENOENT") return null;
+        throw error;
     }
 }
 
-if (require.main === module) {
-    generate({ onWarning: message => console.warn("::warning::" + message) })
-        .then(snapshot => console.log("MacroCalendar: " + snapshot.events.length + " events; " +
-            snapshot.generatedAt + "; " + Object.entries(snapshot.sources)
-                .map(([name, source]) => name + "=" + source.status).join(", ")))
-        .catch(error => { console.error("Calendar update failed; previous JSON preserved:", error.message); process.exitCode = 1; });
+async function writeSnapshot(outputPath, snapshot) {
+    const temporary = outputPath + ".tmp-" + process.pid;
+    await fs.mkdir(path.dirname(outputPath), { recursive: true });
+    let written = false;
+    try {
+        const file = await fs.open(temporary, "wx");
+        written = true;
+        try { await file.writeFile(JSON.stringify(snapshot, null, 2) + "\n"); }
+        finally { await file.close(); }
+        await fs.rename(temporary, outputPath);
+        written = false;
+    } finally {
+        if (written) await fs.rm(temporary, { force: true });
+    }
 }
-module.exports = { generate };
+
+async function generate({ now, fetchImpl = fetch, timeoutMs, outputPath = DEFAULT_PATH,
+    sourceAdapters, onWarning = () => {} } = {}) {
+    const { adapters, requestSource } = require("./macro-calendar/sources.cjs");
+    const collectors = sourceAdapters || adapters;
+    const clock = now === undefined ? Date.now : () => now;
+    const startedAt = clock();
+    const range = model.getRange(startedAt);
+    const previous = previousSnapshot(await readPrevious(outputPath), startedAt);
+    const request = requestSource(fetchImpl, timeoutMs);
+    const sources = model.initialOfficialSources();
+    const names = Object.keys(sources);
+    const results = await Promise.all(names.map(async name => {
+        try {
+            const data = await collectors[name](request, range, startedAt);
+            if (!Array.isArray(data?.events) || typeof data.partial !== "boolean")
+                throw new Error("Invalid adapter response");
+            const events = name === "TreasuryDirect" ? data.events :
+                data.events.map(record => model.officialEvent(name, record));
+            return { data, events, checkedAt: new Date(clock()).toISOString() };
+        } catch (error) {
+            return { error, checkedAt: new Date(clock()).toISOString() };
+        }
+    }));
+    const finishedAt = clock();
+    const events = [];
+    for (const [index, name] of names.entries()) {
+        const result = results[index];
+        if (result.error) {
+            const cached = previous?.sources[name];
+            sources[name] = cached?.lastSuccessAt ? { ...cached, status: "stale", checkedAt: result.checkedAt } :
+                { ...sources[name], checkedAt: result.checkedAt };
+            events.push(...(previous?.events.filter(event => event.source === name) || []));
+            onWarning(name + ": " + result.error.message + " (" + sources[name].status + ")");
+        } else {
+            const partial = result.data.partial || model.getRange(finishedAt).to !== range.to;
+            sources[name] = {
+                status: partial ? "partial" : "fresh",
+                coverage: partial ? "limited" : result.data.coverage || "complete",
+                checkedAt: result.checkedAt, lastSuccessAt: result.checkedAt
+            };
+            events.push(...result.events);
+            if (partial) onWarning(name + ": " + (result.data.diagnostic || "niepełne pokrycie"));
+        }
+    }
+    const snapshot = model.buildOfficialSnapshot(events, sources, finishedAt);
+    await writeSnapshot(outputPath, snapshot);
+    return snapshot;
+}
+
+async function main() {
+    if (process.argv.length === 3 && process.argv[2] === "--check-availability") {
+        const snapshot = model.parseOfficialSnapshot(await readPrevious(DEFAULT_PATH), Date.now());
+        if (Object.values(snapshot.sources).every(source => ["unavailable", "stale"].includes(source.status)))
+            throw new Error("Żadne źródło makro nie zostało odświeżone. Pages użyje zwalidowanej kopii albo stanu niedostępności.");
+        return;
+    }
+    if (process.argv.length !== 2) throw new Error("Usage: generate-macro-calendar.cjs [--check-availability]");
+    const snapshot = await generate({ onWarning: message => console.warn("::warning::" + message.replace(/[\r\n]/g, " ")) });
+    console.log("Macro calendar: " + snapshot.events.length + " events; " +
+        Object.entries(snapshot.sources).map(([name, source]) => name + "=" + source.status).join(", "));
+}
+if (require.main === module) main().catch(error => {
+    console.error("::error::" + error.message.replace(/[\r\n]/g, " "));
+    process.exitCode = 1;
+});
+module.exports = { generate, fallbackSnapshot };
