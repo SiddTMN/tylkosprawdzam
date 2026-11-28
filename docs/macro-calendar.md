@@ -1,5 +1,8 @@
 # Kalendarz makro — etap 3
 
+Archiwum poprzedniej integracji. Aktualne źródła, format i zasady publikacji
+opisuje [dokumentacja migracji](macro-official-migration.md).
+
 ## Naprawa po awarii 5 listopada 2026
 
 FinanceCalendar zwraca HTTP 401 `api_key_required`. Zgodnie z

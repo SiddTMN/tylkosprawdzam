@@ -1,6 +1,7 @@
 "use strict";
 const treasury = require("../../js/treasury-model.js");
 const { within, isoDay } = require("./schedules.cjs");
+const { SourceUnavailable } = require("./availability.cjs");
 const FISCAL = "https://api.fiscaldata.treasury.gov/services/api/fiscal_service/v1/accounting/od/";
 const HISTORY = FISCAL + "treasury_securities_auctions_v2";
 const UPCOMING = FISCAL + "upcoming_auctions_v2";
@@ -65,7 +66,10 @@ async function readAuctions(request, range, now) {
         try {
             if (cusips.length > 30) throw new Error("Too many Treasury history lookups");
             history = await readHistory(request, cusips);
-        } catch { historyFailed = true; }
+        } catch (error) {
+            if (!(error instanceof SourceUnavailable)) throw error;
+            historyFailed = true;
+        }
     }
     const records = [], evidence = new Map();
     let partial = historyFailed;

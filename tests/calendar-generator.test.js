@@ -1,121 +1,107 @@
 "use strict";
-const { test } = require("node:test");
+const test = require("node:test");
 const assert = require("node:assert/strict");
 const fs = require("node:fs/promises");
 const os = require("node:os");
 const path = require("node:path");
-const { generate } = require("../scripts/macro-calendar/legacy-generator.cjs");
-const { buildSnapshot, parseSnapshot, selectUpcoming } = require("../js/calendar-model.js");
-const now = Date.parse("2026-10-08T10:00:00Z");
-const record = (name, extra = {}) => ({ name, date: "2026-10-08",
-    time_utc: "2026-10-08T12:00:00Z", impact: "high", all_day: false, ...extra });
-const response = payload => ({ ok: true, json: async () => payload });
+const model = require("../js/calendar-model.js");
+const { generate } = require("../scripts/generate-macro-calendar.cjs");
+const { adapters, requestSource } = require("../scripts/macro-calendar/sources.cjs");
+const { SourceUnavailable } = require("../scripts/macro-calendar/availability.cjs");
 
+const now = Date.parse("2026-11-28T12:00:00Z");
+const empty = async () => ({ events: [], partial: false });
+function mocks(overrides = {}) {
+    return Object.fromEntries(Object.keys(adapters).map(name => [name, overrides[name] || empty]));
+}
 async function workspace(t) {
     const dir = await fs.mkdtemp(path.join(os.tmpdir(), "macro-calendar-test-"));
     t.after(() => fs.rm(dir, { recursive: true, force: true }));
-    return path.join(dir, "macro-calendar.json");
+    return path.join(dir, "macro.json");
 }
 
-test("generator writes validated sorted JSON, removes only exact duplicates, keeps more than five", async t => {
+test("all official endpoints returning 503 produce a valid unavailable snapshot and never request BLS", async t => {
     const outputPath = await workspace(t);
-    const payload = Array.from({ length: 8 }, (_, i) => record("release " + i, {
-        time_utc: "2026-10-08T" + (18 - i) + ":00:00Z"
-    }));
-    payload.push({ ...payload[0] }, record("low", { impact: "low" }), record("past", { time_utc: "2026-10-08T09:00:00Z" }));
-    const snapshot = await generate({ now, outputPath, fetchImpl: async (url, options) => {
-        if (url.includes("treasurydirect.gov")) return response([]);
-        assert.equal(url, "https://www.financecalendar.com/wp-json/fc/v1/calendar?from=2026-10-08&to=2026-10-22&limit=100");
-        assert.ok(options.signal instanceof AbortSignal);
-        return response({ events: payload });
-    } });
-    const saved = JSON.parse(await fs.readFile(outputPath, "utf8"));
-    assert.deepEqual(saved, snapshot);
-    assert.equal(saved.events.length, 8);
-    assert.equal(saved.events[0].name, "release 7");
-    assert.equal(selectUpcoming(parseSnapshot(saved, now).events, now).length, 5);
-    assert.equal(saved.source, "FinanceCalendar+TreasuryDirect");
-    assert.equal(saved.displayTimezone, "Europe/Warsaw");
-    assert.deepEqual(await fs.readdir(path.dirname(outputPath)), ["macro-calendar.json"]);
+    const requests = [], warnings = [];
+    const snapshot = await generate({ outputPath, now,
+        fetchImpl: async url => { requests.push(url); return new Response(null, { status: 503 }); },
+        onWarning: message => warnings.push(message)
+    });
+    assert.ok(requests.length >= 5);
+    assert.ok(requests.every(url => !new URL(url).hostname.endsWith("bls.gov")));
+    assert.equal(snapshot.sources.BLS.status, "disabled");
+    assert.equal(snapshot.sources.BLS.checkedAt, null);
+    assert.ok(Object.entries(snapshot.sources).filter(([id]) => id !== "BLS")
+        .every(([, source]) => source.status === "unavailable" && source.lastSuccessAt === null));
+    assert.equal(warnings.length, 5);
+    assert.doesNotThrow(() => model.parseOfficialSnapshot(snapshot, now));
+    assert.deepEqual(JSON.parse(await fs.readFile(outputPath, "utf8")), snapshot);
 });
 
-test("HTTP, JSON, envelope, partial and total validation errors preserve previous bytes", async t => {
-    const outputPath = await workspace(t);
-    const previous = "previous invalid bytes";
-    await fs.writeFile(outputPath, previous);
-    for (const fetchImpl of [
-        async () => { throw new Error("offline"); },
-        async () => ({ ok: false, status: 503 }),
-        async () => ({ ok: true, json: async () => { throw new SyntaxError("JSON"); } }),
-        async () => response({ error: "upstream error" }),
-        async () => response([null]),
-        async () => response([record("valid"), record("invalid", { time_utc: "bad" })]),
-        async () => response([record("invalid", { date: "2026-02-30" })])
-    ]) {
-        await assert.rejects(generate({ now, outputPath, fetchImpl }));
-        assert.equal(await fs.readFile(outputPath, "utf8"), previous);
-        assert.deepEqual(await fs.readdir(path.dirname(outputPath)), ["macro-calendar.json"]);
+test("only expected HTTP, timeout and connectivity errors are availability warnings", async () => {
+    const url = "https://example.test/schedule";
+    for (const status of [401, 403, 404, 429, 503])
+        await assert.rejects(requestSource(async () => new Response(null, { status }))(url), SourceUnavailable);
+    const timeout = requestSource(async (_, init) => {
+        assert.equal(init.redirect, "error");
+        assert.ok(init.signal instanceof AbortSignal);
+        throw new DOMException("timed out", "TimeoutError");
+    });
+    await assert.rejects(timeout(url), SourceUnavailable);
+    const connectionFailure = requestSource(async () => {
+        throw new TypeError("fetch failed", { cause: { code: "ECONNRESET" } });
+    });
+    await assert.rejects(connectionFailure(url), SourceUnavailable);
+    await assert.rejects(requestSource(async () => new Response(null, { status: 302 }))(url),
+        error => !(error instanceof SourceUnavailable) && /Unexpected/.test(error.message));
+    for (const cause of [{ code: "CERT_HAS_EXPIRED" }, new Error("unexpected redirect")]) {
+        await assert.rejects(requestSource(async () => { throw new TypeError("fetch failed", { cause }); })(url),
+            error => !(error instanceof SourceUnavailable) && error.cause === cause);
     }
 });
 
-test("timeout preserves JSON and aborts the request", async t => {
+test("malformed successful responses and adapter bugs fail without polluting the last snapshot", async t => {
     const outputPath = await workspace(t);
-    await fs.writeFile(outputPath, "previous");
-    let signal;
-    await assert.rejects(generate({ now, outputPath, timeoutMs: 5, fetchImpl: async (url, options) => {
-        signal = options.signal;
-        return new Promise((resolve, reject) => {
-            signal.addEventListener("abort", () => reject(new Error("timeout")), { once: true });
-        });
-    } }), /timeout/);
-    assert.equal(signal.aborted, true);
-    assert.equal(await fs.readFile(outputPath, "utf8"), "previous");
-});
-
-test("empty responses and low-only lists are valid, out-of-range records are excluded", async t => {
-    const outputPath = await workspace(t);
-    for (const payload of [[], { events: [] }, [record("low", { impact: "low" })],
-        [record("outside", { date: "2026-10-30", time_utc: "2026-10-30T12:00:00Z" })]]) {
-        const result = await generate({ now, outputPath, fetchImpl: async () => response(payload) });
-        assert.deepEqual(result.events, []);
+    await generate({ outputPath, now, sourceAdapters: mocks() });
+    const before = await fs.readFile(outputPath);
+    for (const reason of [new TypeError("adapter bug"), new SyntaxError("invalid JSON")]) {
+        await assert.rejects(generate({ outputPath, now, sourceAdapters: mocks({
+            Eurostat: async () => { throw reason; },
+            BEA: async () => { throw new SourceUnavailable("HTTP 503"); }
+        }) }), error => error.cause === reason);
+        assert.deepEqual(await fs.readFile(outputPath), before);
     }
+    await assert.rejects(generate({ outputPath, now, fetchImpl: async url =>
+        new URL(url).hostname === "ec.europa.eu" ? new Response("<html>not ICS</html>") :
+            new Response(null, { status: 503 }) }), /Eurostat.*Invalid calendar envelope/);
+    assert.deepEqual(await fs.readFile(outputPath), before);
 });
 
-test("schema freshness, horizon and exact Warsaw DST day boundaries are validated", () => {
-    for (const [date, generated, nextMidnight] of [
-        ["2026-03-29", "2026-03-29T10:00:00Z", "2026-03-29T22:00:00Z"],
-        ["2026-10-25", "2026-10-25T10:00:00Z", "2026-10-25T23:00:00Z"]
-    ]) {
-        const instant = Date.parse(generated);
-        const snapshot = buildSnapshot([
-            record("all-day", { date, all_day: true, time_utc: null }),
-            record("unknown", { date, time_utc: null })
-        ], instant);
-        const parsed = parseSnapshot(snapshot, instant);
-        assert.equal(parsed.events[0].expiresAt, Date.parse(nextMidnight));
-        assert.deepEqual(parsed.events.map(e => e.kind), ["all-day", "unknown-time"]);
-        assert.equal(selectUpcoming(parsed.events, Date.parse(nextMidnight)).length, 0);
-        assert.throws(() => parseSnapshot({ ...snapshot, events: [
-            { ...snapshot.events[0], expiresAt: snapshot.events[0].expiresAt + 3600000 }
-        ] }, instant), /granice/);
-    }
-    const snapshot = buildSnapshot([record("event")], now);
-    assert.equal(parseSnapshot(snapshot, now + 6 * 3600000).stale, false);
-    assert.equal(parseSnapshot(snapshot, now + 6 * 3600000 + 1).stale, true);
-    assert.throws(() => parseSnapshot(snapshot, Date.parse("2026-10-23T00:00:00Z")), /wygasły/);
-});
-
-test("normalization preserves distinct provider publications and literal HTML", () => {
-    const a = record("<img src=x onerror=alert(1)>", { url: "https://example.com/a" });
-    const snapshot = buildSnapshot([a, { ...a }, { ...a, url: "https://example.com/b" }], now);
-    assert.equal(snapshot.events.length, 2);
-    assert.equal(parseSnapshot(snapshot, now).events[0].name, a.name);
-});
-
-test("failed first fetch creates no file; a later successful run recovers", async t => {
+test("invalid inputs and failed writes remain hard failures and clean up temporary files", async t => {
     const outputPath = await workspace(t);
-    await assert.rejects(generate({ now, outputPath, fetchImpl: async () => response({ events: "bad" }) }));
-    await assert.rejects(fs.stat(outputPath), { code: "ENOENT" });
-    await generate({ now, outputPath, fetchImpl: async () => response([record("recovery")]) });
-    assert.equal(JSON.parse(await fs.readFile(outputPath, "utf8")).events[0].name, "recovery");
+    await fs.writeFile(outputPath, "bad bytes");
+    await assert.rejects(generate({ outputPath, now, sourceAdapters: mocks() }), SyntaxError);
+    assert.equal(await fs.readFile(outputPath, "utf8"), "bad bytes");
+    const blocked = path.join(path.dirname(outputPath), "blocked.json");
+    await assert.rejects(generate({ outputPath: blocked, now, sourceAdapters: mocks({
+        Eurostat: async () => { await fs.mkdir(blocked); return empty(); }
+    }) }), error => ["EISDIR", "EPERM", "EEXIST", "EACCES", "ENOTEMPTY"].includes(error.code));
+    assert.deepEqual((await fs.readdir(path.dirname(outputPath))).sort(), ["blocked.json", "macro.json"]);
+});
+
+test("official snapshot age, date-only expiry and horizon enforce Warsaw DST", () => {
+    const spring = Date.parse("2026-03-28T12:00:00Z");
+    const fall = Date.parse("2026-10-24T12:00:00Z");
+    for (const [start, day, hours] of [[spring, "2026-03-29", 23], [fall, "2026-10-25", 25]]) {
+        const stamp = new Date(start).toISOString();
+        const sources = model.initialOfficialSources();
+        sources.Eurostat = {status:"fresh",coverage:"complete",checkedAt:stamp,lastSuccessAt:stamp};
+        const row = model.officialEvent("Eurostat", { type:"hicp", name:"HICP", date:day });
+        const snapshot = model.buildOfficialSnapshot([row], sources, start);
+        assert.equal((row.expiresAt - row.sortAt) / 3600000, hours);
+        assert.equal(model.parseOfficialSnapshot(snapshot, start + model.MAX_AGE_MS).stale, false);
+        assert.equal(model.parseOfficialSnapshot(snapshot, start + model.MAX_AGE_MS + 1).stale, true);
+        assert.throws(() => model.parseOfficialSnapshot({...snapshot, events:[{...row, expiresAt:row.expiresAt + 1}]}, start));
+        assert.throws(() => model.parseOfficialSnapshot({...snapshot, range:{...snapshot.range, to:day}}, start));
+    }
 });

@@ -2,40 +2,19 @@
 const fs = require("node:fs/promises");
 const path = require("node:path");
 const model = require("../js/calendar-model.js");
+const { disabledSources } = require("../js/macro-policy.js");
+const { SourceUnavailable } = require("./macro-calendar/availability.cjs");
 const DEFAULT_PATH = path.join(__dirname, "../data/macro-calendar.json");
 
-function previousSnapshot(data, now) {
+async function readPrevious(outputPath, now) {
     try {
-        if (data?.schemaVersion === 3) return model.parseOfficialSnapshot(data, now);
-        if (data?.schemaVersion !== 2) return null;
-        const previous = model.parseSnapshot(data, now);
-        const sources = model.initialOfficialSources();
-        const oldTreasury = previous.sources.TreasuryDirect;
-        if (oldTreasury.lastSuccessAt !== null) sources.TreasuryDirect = {
-            status: "stale", coverage: "limited",
-            checkedAt: oldTreasury.checkedAt, lastSuccessAt: oldTreasury.lastSuccessAt
-        };
-        const events = previous.events.filter(event => event.source === "TreasuryDirect")
-            .map(event => ({ ...event, tenorEvidence: null }));
-        return { events, sources };
-    } catch { return null; }
-}
-
-function fallbackSnapshot(data, now) {
-    const previous = previousSnapshot(data, now);
-    const sources = model.initialOfficialSources();
-    if (previous) {
-        for (const [name, prior] of Object.entries(previous.sources)) {
-            if (prior.lastSuccessAt !== null) sources[name] = { ...prior, status: "stale" };
-        }
+        if (!(await fs.lstat(outputPath)).isFile()) throw new Error("Macro snapshot must be a regular file");
+        const data = JSON.parse(await fs.readFile(outputPath, "utf8"));
+        const checked = model.parseOfficialSnapshot(data, now, { allowExpired: true });
+        return checked.expired ? null : checked;
     }
-    return model.buildOfficialSnapshot(previous?.events || [], sources, now);
-}
-
-async function readPrevious(outputPath) {
-    try { return JSON.parse(await fs.readFile(outputPath, "utf8")); }
     catch (error) {
-        if (error instanceof SyntaxError || error.code === "ENOENT") return null;
+        if (error.code === "ENOENT") return null;
         throw error;
     }
 }
@@ -63,10 +42,10 @@ async function generate({ now, fetchImpl = fetch, timeoutMs, outputPath = DEFAUL
     const clock = now === undefined ? Date.now : () => now;
     const startedAt = clock();
     const range = model.getRange(startedAt);
-    const previous = previousSnapshot(await readPrevious(outputPath), startedAt);
+    const previous = await readPrevious(outputPath, startedAt);
     const request = requestSource(fetchImpl, timeoutMs);
     const sources = model.initialOfficialSources();
-    const names = Object.keys(sources);
+    const names = Object.keys(sources).filter(name => !disabledSources.includes(name));
     const results = await Promise.all(names.map(async name => {
         try {
             const data = await collectors[name](request, range, startedAt);
@@ -76,6 +55,8 @@ async function generate({ now, fetchImpl = fetch, timeoutMs, outputPath = DEFAUL
                 data.events.map(record => model.officialEvent(name, record));
             return { data, events, checkedAt: new Date(clock()).toISOString() };
         } catch (error) {
+            if (!(error instanceof SourceUnavailable))
+                throw new Error(name + ": " + (error?.message || String(error)), { cause: error });
             return { error, checkedAt: new Date(clock()).toISOString() };
         }
     }));
@@ -106,13 +87,7 @@ async function generate({ now, fetchImpl = fetch, timeoutMs, outputPath = DEFAUL
 }
 
 async function main() {
-    if (process.argv.length === 3 && process.argv[2] === "--check-availability") {
-        const snapshot = model.parseOfficialSnapshot(await readPrevious(DEFAULT_PATH), Date.now());
-        if (Object.values(snapshot.sources).every(source => ["unavailable", "stale"].includes(source.status)))
-            throw new Error("Żadne źródło makro nie zostało odświeżone. Pages użyje zwalidowanej kopii albo stanu niedostępności.");
-        return;
-    }
-    if (process.argv.length !== 2) throw new Error("Usage: generate-macro-calendar.cjs [--check-availability]");
+    if (process.argv.length !== 2) throw new Error("Usage: generate-macro-calendar.cjs");
     const snapshot = await generate({ onWarning: message => console.warn("::warning::" + message.replace(/[\r\n]/g, " ")) });
     console.log("Macro calendar: " + snapshot.events.length + " events; " +
         Object.entries(snapshot.sources).map(([name, source]) => name + "=" + source.status).join(", "));
@@ -121,4 +96,4 @@ if (require.main === module) main().catch(error => {
     console.error("::error::" + error.message.replace(/[\r\n]/g, " "));
     process.exitCode = 1;
 });
-module.exports = { generate, fallbackSnapshot };
+module.exports = { generate };

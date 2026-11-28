@@ -19,5 +19,7 @@
         Eurostat: Object.freeze({ label: "Eurostat", url: "https://ec.europa.eu/eurostat/news/euro-indicators/release-calendar", types: ["hicp", "euroGdp", "euroTrade", "ppi"] }),
         ECB: Object.freeze({ label: "EBC", url: "https://www.ecb.europa.eu/press/calendars/mgcgc/html/index.en.html", types: ["ecbDecision", "ecbConference"] })
     });
-    return Object.freeze({ impact, sources });
+    // Temporary production policy. Re-enable automated BLS collection after issue #8.
+    const disabledSources = Object.freeze(["BLS"]);
+    return Object.freeze({ impact, sources, disabledSources });
 });

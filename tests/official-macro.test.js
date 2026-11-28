@@ -10,7 +10,8 @@ const treasury = require("../js/treasury-model.js");
 const schedules = require("../scripts/macro-calendar/schedules.cjs");
 const { readAuctions, HISTORY } = require("../scripts/macro-calendar/auctions.cjs");
 const { adapters } = require("../scripts/macro-calendar/sources.cjs");
-const { generate, fallbackSnapshot } = require("../scripts/generate-macro-calendar.cjs");
+const { generate } = require("../scripts/generate-macro-calendar.cjs");
+const { SourceUnavailable } = require("../scripts/macro-calendar/availability.cjs");
 const fixture = require("./fixtures/treasury-missing-tenor-2026-11-28.json");
 const now = Date.parse("2026-11-28T12:00:00Z");
 const range = model.getRange(now);
@@ -22,7 +23,7 @@ const event = (uid, sequence, name, start, ...extra) => [
     "UID:" + uid, "SEQUENCE:" + sequence, "SUMMARY:" + name, ...(start ? ["DTSTART" + start] : []), ...extra
 ];
 const euroRangeAnchor = event("other", 0, "Other release", ";VALUE=DATE:20261214");
-const unavailable = async () => { throw new Error("HTTP 503"); };
+const unavailable = async () => { throw new SourceUnavailable("HTTP 503"); };
 const empty = async () => ({ events: [], partial: false });
 const adapterSet = (fallback, replacements = {}) =>
     Object.fromEntries(Object.keys(adapters).map(name => [name, replacements[name] || fallback]));
@@ -54,14 +55,16 @@ test("DST follows the BLS source timezone and malformed candidate dates are neve
     const result = schedules.parseScheduleIcs(calendar(
         event("a", 1, "Consumer Price Index", ";TZID=US-Eastern:20260306T083000"),
         event("b", 1, "Producer Price Index", ";TZID=US-Eastern:20260310T083000"),
-        event("bad", 1, "Employment Situation", ";TZID=US-Eastern:20260230T083000"),
         event("anchor", 1, "Other", ";VALUE=DATE:20260320")
     ), "BLS", spring);
-    assert.equal(result.partial, true);
+    assert.equal(result.partial, false);
     assert.deepEqual(result.events.map(row => new Date(row.instant).toISOString()), [
         "2026-03-06T13:30:00.000Z", "2026-03-10T12:30:00.000Z"
     ]);
     assert.throws(() => schedules.parseScheduleIcs("<html>Forbidden</html>", "BLS", range), /envelope/);
+    assert.throws(() => schedules.parseScheduleIcs(calendar(
+        event("bad", 1, "Employment Situation", ";TZID=US-Eastern:20260230T083000")
+    ), "BLS", spring), /Invalid schedule date/);
 });
 
 test("BEA validates ICS vs JSON without inventing releases during a control mismatch", async () => {
@@ -133,35 +136,37 @@ test("Fiscal Data confirms exact reopenings from the audit and leaves the new 3Y
 
 test("fresh, incomplete, stale and unavailable sources stay independent across refreshes", async t => {
     const outputPath = await workspace(t);
-    const cpi = { type: "cpi", name: "CPI", date: "2026-12-10", instant: Date.parse("2026-12-10T13:30:00Z") };
+    const hicp = { type: "hicp", name: "HICP", date: "2026-12-10", instant: Date.parse("2026-12-10T13:30:00Z") };
     const notices = [];
     const first = await generate({ now, outputPath, onWarning: value => notices.push(value),
         sourceAdapters: adapterSet(empty, {
-            BLS: async () => ({ events: [cpi], partial: false }),
+            BLS: async () => assert.fail("BLS must remain disabled"),
+            Eurostat: async () => ({ events: [hicp], partial: false }),
             BEA: unavailable, ECB: async () => ({ events: [], partial: true })
         }) });
-    assert.equal(first.sources.BLS.status, "fresh");
+    assert.equal(first.sources.BLS.status, "disabled");
+    assert.equal(first.sources.Eurostat.status, "fresh");
     assert.equal(first.sources.BEA.status, "unavailable");
     assert.equal(first.sources.ECB.status, "partial");
-    assert.equal(first.events[0].impact, policy.impact.cpi);
+    assert.equal(first.events[0].impact, policy.impact.hicp);
     assert.match(notices.join("\n"), /BEA.*503/);
     const second = await generate({ now: now + 3600000, outputPath, sourceAdapters: adapterSet(unavailable) });
-    assert.equal(second.sources.BLS.status, "stale");
-    assert.equal(second.sources.BLS.lastSuccessAt, first.sources.BLS.lastSuccessAt);
+    assert.equal(second.sources.Eurostat.status, "stale");
+    assert.equal(second.sources.Eurostat.lastSuccessAt, first.sources.Eurostat.lastSuccessAt);
     assert.deepEqual(second.events, first.events);
     const expired = await generate({ now: Date.parse("2026-12-14T01:00:00Z"), outputPath,
         sourceAdapters: adapterSet(unavailable) });
     assert.deepEqual(expired.events, []);
-    assert.ok(Object.values(expired.sources).every(source => source.status === "unavailable"));
+    assert.ok(Object.entries(expired.sources).every(([id, source]) => source.status === (id === "BLS" ? "disabled" : "unavailable")));
     assert.doesNotThrow(() => model.parseOfficialSnapshot(expired, Date.parse(expired.generatedAt)));
     const recovered = await generate({ now: Date.parse(expired.generatedAt) + 1000, outputPath,
         sourceAdapters: adapterSet(empty) });
-    assert.ok(Object.values(recovered.sources).every(source => source.status === "fresh"));
+    assert.ok(Object.entries(recovered.sources).every(([id, source]) => source.status === (id === "BLS" ? "disabled" : "fresh")));
     assert.equal(recovered.events.length, 0);
 });
 
 test("strict snapshot validation rejects forged provenance, wrong impact and duplicate official events", () => {
-    const fallback = fallbackSnapshot({ events: [{ unknown: true }] }, now);
+    const fallback = model.unavailableSnapshot(now);
     assert.deepEqual(fallback.events, []);
     const stamp = new Date(now).toISOString();
     const sources = model.initialOfficialSources();

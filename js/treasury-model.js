@@ -185,20 +185,5 @@
         const h = Number(value.slice(0, 2));
         return String(h % 12 || 12).padStart(2, "0") + value.slice(2) + (h >= 12 ? " PM" : " AM");
     }
-    function mergeEvents(finance, treasury) {
-        return finance.filter(f => !treasury.some(t => {
-            if (t.confirmation !== "announced") return false;
-            // Only exact identity or a narrow auction label at the exact confirmed instant.
-            if (f.name.includes(t.cusip)) {
-                const p = parts(f.sortAt, "Europe/Warsaw");
-                const displayedDay = String(p.year).padStart(4, "0") + "-" +
-                    String(p.month).padStart(2, "0") + "-" + String(p.day).padStart(2, "0");
-                return displayedDay === t.auctionDate;
-            }
-            const match = /^(?:US |U\.S\. )?(2|5|10|30)[ -](?:Year|Y) (?:Note|Bond|Treasury) Auction$/i.exec(f.name);
-            return match && Number(match[1]) === Number(t.originalTerm.split("-")[0]) &&
-                f.kind === "timed" && t.kind === "timed" && f.sortAt === t.sortAt;
-        })).concat(treasury);
-    }
-    return { SOURCE, ENDPOINT, normalizeTreasury, validateEvent, mergeEvents, zonedInstant, validCusip };
+    return { SOURCE, ENDPOINT, normalizeTreasury, validateEvent, zonedInstant, validCusip };
 });

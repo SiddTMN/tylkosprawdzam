@@ -24,7 +24,7 @@ async function verify({url='http://127.0.0.1:4174/',fetchImpl=fetch}={}){
  nodes.get('calendar-events').onAttribute=(k,v)=>{if(k==='aria-busy'&&v==='false')macroDone();};
  const document={getElementById:id=>nodes.get(id)||null,createElement:tag=>new Element(tag),createDocumentFragment:()=>new Element('#fragment')};
  const ctx=vm.createContext({document,Intl,Date,URL,AbortController,setTimeout,clearTimeout,setInterval:(fn,ms)=>intervals.push({fn,ms}),console:{warn:(...args)=>warnings.push(args.map(String).join(' '))},
-  fetch:async(request,options)=>{const target=new URL(request,base);if(target.origin!==base.origin&&!(target.hostname==='www.financecalendar.com'&&target.pathname==='/wp-json/fc/v1/calendar'))throw Error('Unexpected panel endpoint');requests.push(target.href);return fetchImpl(target,options);}});
+  fetch:async(request,options)=>{const target=new URL(request,base);if(target.origin!==base.origin)throw Error('Unexpected panel endpoint');requests.push(target.href);return fetchImpl(target,options);}});
  for(const file of ['js/treasury-model.js','js/calendar-model.js','js/crypto-calendar-model.js','js/calendar.js','js/crypto-calendar.js']){
   const response=await fetchImpl(new URL(file,base));assert.equal(response.status,200);vm.runInContext(await response.text(),ctx,{filename:file});
  }

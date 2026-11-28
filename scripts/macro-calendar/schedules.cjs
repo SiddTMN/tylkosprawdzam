@@ -2,6 +2,7 @@
 const { parseDocument, DomUtils } = require("htmlparser2");
 const ICAL = require("ical.js");
 const { zonedInstant } = require("../../js/treasury-model.js");
+const { SourceUnavailable, rejectUnexpected } = require("./availability.cjs");
 
 const BLS = "https://www.bls.gov/schedule/news_release/bls.ics";
 const BEA = "https://www.bea.gov/news/schedule/ics/online-calendar-subscription.ics";
@@ -82,7 +83,7 @@ function parseScheduleIcs(body, source, range) {
     const entries = calendar.getAllSubcomponents("vevent");
     if (entries.length > 2500) throw new Error("Calendar has too many entries");
     const events = [], revisions = new Map();
-    let lastDate = "", partial = false;
+    let lastDate = "";
     for (const entry of entries) {
         const name = String(entry.getFirstPropertyValue("summary") || "").replace(/\s+/g, " ").trim();
         const rule = titles[source].find(([pattern]) => pattern.test(name));
@@ -99,16 +100,15 @@ function parseScheduleIcs(body, source, range) {
                         throw new Error("Unexpected recurring economic release");
                     event = { type: rule[1], name: rule[1] === "pce" ? "PCE · " + name : rule[2] || name, ...timing };
                 }
-            } catch {
-                if (rule || !name) partial = true;
+            } catch (error) {
+                if (rule || !name) throw error;
             }
         }
         // Identity is scoped to the response. Eurostat regenerates its UIDs between requests.
         if (!rule && !cancelled) continue;
         const sequence = entry.getFirstPropertyValue("sequence") ?? 0;
         if (typeof uid !== "string" || !uid || !Number.isSafeInteger(sequence) || sequence < 0) {
-            partial = true;
-            continue;
+            throw new Error("Invalid ICS identity or revision");
         }
         const prior = revisions.get(uid);
         if (!prior || sequence > prior.sequence) revisions.set(uid, { sequence, event, cancelled, conflict: false });
@@ -116,10 +116,10 @@ function parseScheduleIcs(body, source, range) {
                 cancelled !== prior.cancelled)) revisions.set(uid, { sequence, event: null, conflict: true });
     }
     for (const revision of revisions.values()) {
-        if (revision.conflict) partial = true;
+        if (revision.conflict) throw new Error("Conflicting ICS revision");
         if (revision.event) events.push(revision.event);
     }
-    return { events: uniqueEvents(events.filter(event => within(event.date, range))), partial: partial || lastDate < range.to };
+    return { events: uniqueEvents(events.filter(event => within(event.date, range))), partial: lastDate < range.to };
 }
 
 function checkBea(events, payload, range) {
@@ -128,8 +128,9 @@ function checkBea(events, payload, range) {
         const dates = payload?.[name]?.release_dates;
         if (!Array.isArray(dates) || !dates.length) throw new Error("Invalid BEA control series: " + type);
         for (const value of dates) {
-            if (typeof value !== "string" || !/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(?:Z|[+-]\d{2}:\d{2})$/.test(value) ||
+            if (typeof value !== "string" || !/^\d{4}-\d{2}-\d{2}T(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:Z|[+-]\d{2}:\d{2})$/.test(value) ||
                 !Number.isFinite(Date.parse(value))) throw new Error("Invalid BEA control date");
+            isoDay(...value.slice(0, 10).split("-"));
             if (within(value.slice(0, 10), range)) expected.add(type + ":" + Date.parse(value));
         }
     }
@@ -163,14 +164,18 @@ function parseFedMonth(html, month) {
         const cancelled = /\s*[-–(]?\s*cancel(?:l)?ed\)?$/i.test(title);
         const rule = fedTypes[title.replace(/\s*[-–(]?\s*cancel(?:l)?ed\)?$/i, "")];
         if (!rule) continue;
-        try {
-            const date = isoDay(year, index, summary(columns[2]));
-            if (cancelled) { cancellations.add(rule[0] + ":" + date); continue; }
-            const clock = /^(\d{1,2}):([0-5]\d) ([ap])\.m\.$/i.exec(summary(columns[0]));
-            if (!clock || +clock[1] < 1 || +clock[1] > 12) throw new Error("Missing FOMC time");
-            const instant = zonedInstant(date, +clock[1] % 12 + (clock[3].toLowerCase() === "p" ? 12 : 0), +clock[2], ET);
-            events.push({ type: rule[0], name: rule[1], date, instant });
-        } catch { partial = true; }
+        const date = isoDay(year, index, summary(columns[2]));
+        if (cancelled) { cancellations.add(rule[0] + ":" + date); continue; }
+        const value = summary(columns[0]);
+        if (!value || /^(?:TBD|TBA|—)$/i.test(value)) {
+            events.push({ type: rule[0], name: rule[1], date });
+            partial = true;
+            continue;
+        }
+        const clock = /^(\d{1,2}):([0-5]\d) ([ap])\.m\.$/i.exec(value);
+        if (!clock || +clock[1] < 1 || +clock[1] > 12) throw new Error("Invalid FOMC time");
+        const instant = zonedInstant(date, +clock[1] % 12 + (clock[3].toLowerCase() === "p" ? 12 : 0), +clock[2], ET);
+        events.push({ type: rule[0], name: rule[1], date, instant });
     }
     return { events: uniqueEvents(events), cancellations, partial };
 }
@@ -207,13 +212,15 @@ async function readFed(request, range) {
         request(FED).then(html => parseFedYear(html, range)),
         ...months.map(month => request(fedMonthlyUrl(month)).then(html => parseFedMonth(html, month)))
     ]);
-    if ([annualResult, ...monthlyResults].every(result => result.status === "rejected"))
-        throw new Error("Federal Reserve annual and monthly calendars unavailable");
+    const results = [annualResult, ...monthlyResults];
+    rejectUnexpected(results);
+    if (results.every(result => result.status === "rejected"))
+        throw new SourceUnavailable("Federal Reserve annual and monthly calendars unavailable");
     const cancellations = new Set(monthlyResults.flatMap(result => [...(result.value?.cancellations || [])]));
     const active = event => !cancellations.has(event.type + ":" + event.date);
     const events = monthlyResults.flatMap(result => result.value?.events || [])
         .filter(event => within(event.date, range) && active(event));
-    let partial = [annualResult, ...monthlyResults].some(result => result.status === "rejected" || result.value.partial);
+    let partial = results.some(result => result.status === "rejected" || result.value.partial);
     for (const event of annualResult.value?.events || []) {
         if (!active(event)) continue;
         if (!events.some(row => row.type === event.type && row.date === event.date)) {
@@ -287,8 +294,9 @@ async function readEcb(request, range) {
         request(ECB).then(html => parseEcbAnnual(html, range)),
         request(ECB_WEEKLY).then(html => parseEcbWeekly(html, range))
     ]);
+    rejectUnexpected([annual, weekly]);
     if (annual.status === "rejected" && weekly.status === "rejected")
-        throw new Error("ECB annual and weekly calendars unavailable");
+        throw new SourceUnavailable("ECB annual and weekly calendars unavailable");
     const cancelled = weekly.value?.cancellations || new Set();
     const details = (weekly.value?.events || []).filter(event => !cancelled.has(event.type + ":" + event.date));
     const dates = (annual.value || []).filter(event => !cancelled.has(event.type + ":" + event.date) &&

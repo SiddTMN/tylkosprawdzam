@@ -78,7 +78,7 @@ jobs:
           if-no-files-found: error
 
   refresh:
-    if: github.ref == 'refs/heads/main' && (github.event_name == 'schedule' || github.event_name == 'workflow_dispatch')
+    if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
     needs: test
     runs-on: ubuntu-latest
     timeout-minutes: 5
@@ -98,13 +98,7 @@ jobs:
       - name: Test current main
         run: node --test tests/*.test.js
       - name: Generate official macro data
-        if: vars.MACRO_OFFICIAL_SOURCES == 'true'
         run: node scripts/generate-macro-calendar.cjs
-      - name: Refresh transitional calendar
-        if: vars.MACRO_OFFICIAL_SOURCES != 'true'
-        env:
-          FINANCE_CALENDAR_API_KEY: ${{ secrets.FINANCE_CALENDAR_API_KEY }}
-        run: node scripts/macro-calendar/legacy-generator.cjs
       - name: Commit only validated calendar data
         run: |
           git add -- data/macro-calendar.json
@@ -115,12 +109,9 @@ jobs:
             # Concurrent code changes cause a non-fast-forward failure.
             git push origin HEAD:main
           fi
-      - name: Report a total official source outage
-        if: vars.MACRO_OFFICIAL_SOURCES == 'true'
-        run: node scripts/generate-macro-calendar.cjs --check-availability
 
   build:
-    if: always() && !cancelled() && github.event_name != 'pull_request' && github.ref == 'refs/heads/main' && needs.test.result == 'success'
+    if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
     needs: [test, refresh]
     runs-on: ubuntu-latest
     timeout-minutes: 5
@@ -148,9 +139,6 @@ jobs:
       - name: Configure existing Pages site
         uses: actions/configure-pages@983d7736d9b0ae728b81ab479565c72886d7745b
       - name: Package public site
-        env:
-          MACRO_LEGACY: ${{ vars.MACRO_OFFICIAL_SOURCES != 'true' }}
-          MACRO_REFRESH_FAILED: ${{ needs.refresh.result == 'failure' }}
         run: node scripts/build-pages.cjs "$RUNNER_TEMP/pages-site"
       - name: Upload Pages artifact
         uses: actions/upload-pages-artifact@56afc609e74202658d3ffba0e8f6dda462b719fa
@@ -158,7 +146,7 @@ jobs:
           path: ${{ runner.temp }}/pages-site
 
   deploy:
-    if: always() && !cancelled() && needs.build.result == 'success' && github.ref == 'refs/heads/main'
+    if: github.ref == 'refs/heads/main'
     needs: build
     runs-on: ubuntu-latest
     timeout-minutes: 10
