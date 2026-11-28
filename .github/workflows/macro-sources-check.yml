@@ -1,0 +1,29 @@
+name: Official macro sources check
+on:
+  pull_request:
+    paths:
+      - '.github/workflows/macro-sources-check.yml'
+      - '.github/workflows/macro-calendar.yml'
+      - 'scripts/macro-calendar/**'
+      - 'scripts/generate-macro-calendar.cjs'
+      - 'js/macro-policy.js'
+      - 'js/calendar-model.js'
+      - 'js/treasury-model.js'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  live:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@a0853c24544627f65ddf259abe73b1d18a591444
+        with:
+          node-version: '24'
+      - run: npm ci --prefix scripts/macro-calendar --ignore-scripts --no-audit --no-fund
+      - run: node scripts/macro-calendar/check-live.cjs
