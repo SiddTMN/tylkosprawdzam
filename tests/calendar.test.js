@@ -9,6 +9,7 @@ const fs = require("node:fs");
 const path = require("node:path");
 const vm = require("node:vm");
 const modelSource = fs.readFileSync(path.join(__dirname, "../js/calendar-model.js"), "utf8");
+const policySource = fs.readFileSync(path.join(__dirname, "../js/macro-policy.js"), "utf8");
 const { buildSnapshot } = require("../js/calendar-model.js");
 const treasurySource = fs.readFileSync(path.join(__dirname, "../js/treasury-model.js"), "utf8");
 const source = fs.readFileSync(path.join(__dirname, "../js/calendar.js"), "utf8");
@@ -51,6 +52,9 @@ function harness(data = [], options = {}) {
     let now = Date.parse(options.now || "2026-10-08T10:00:00Z");
     let handler = () => data;
     const container = new Element("div");
+    const officialStatus = new Element("div");
+    officialStatus.firstElementChild = new Element("span");
+    if (options.official) container.setAttribute("data-macro-mode", "official");
     const intervals = [];
     const timers = new Map();
     const requests = [];
@@ -65,7 +69,8 @@ function harness(data = [], options = {}) {
     const context = vm.createContext({
         Date: Clock, Intl, AbortController,
         document: {
-            getElementById: id => id === "calendar-events" && !options.missingContainer ? container : null,
+            getElementById: id => id === "macro-calendar-status" ? officialStatus :
+                id === "calendar-events" && !options.missingContainer ? container : null,
             createElement: tag => new Element(tag),
             createDocumentFragment: () => new Element("#fragment")
         },
@@ -87,17 +92,70 @@ function harness(data = [], options = {}) {
         clearTimeout: id => timers.delete(id),
         setInterval: (callback, ms) => { intervals.push({ callback, ms }); return intervals.length; }
     });
+    vm.runInContext(policySource, context, { filename: "macro-policy.js" });
     vm.runInContext(treasurySource, context, { filename: "treasury-model.js" });
     vm.runInContext(modelSource, context, { filename: "calendar-model.js" });
     vm.runInContext(source, context, { filename: "calendar.js" });
     const flush = () => new Promise(resolve => setImmediate(resolve));
     return {
-        container, intervals, timers, requests, snapshotRequests, warnings, fileWarnings, flush,
+        container, intervals, timers, requests, snapshotRequests, warnings, fileWarnings, flush, officialStatus,
         respond: next => { handler = typeof next === "function" ? next : () => next; },
         setNow: value => { now = Date.parse(value); },
         refresh: async () => { await intervals[0].callback(); await flush(); }
     };
 }
+
+test("official mode renders verified and date-only releases and never calls the transitional feed", async () => {
+    const macro = require("../js/calendar-model.js");
+    const now = Date.parse("2026-11-28T12:00:00Z");
+    const stamp = new Date(now).toISOString();
+    const sources = macro.initialOfficialSources();
+    sources.BLS = { status: "fresh", coverage: "complete", checkedAt: stamp, lastSuccessAt: stamp };
+    sources.Eurostat = { ...sources.BLS };
+    const rows = [
+        macro.officialEvent("BLS", { type: "cpi", name: "CPI", date: "2026-12-10",
+            instant: Date.parse("2026-12-10T13:30:00Z") }),
+        macro.officialEvent("Eurostat", { type: "hicp", name: "HICP", date: "2026-12-01" })
+    ];
+    const snapshot = macro.buildOfficialSnapshot(rows, sources, now);
+    let response = snapshot;
+    const h = harness([], { now: new Date(now).toISOString(), official: true, snapshot: () => {
+        if (!response) throw new Error("network");
+        return response;
+    } });
+    await h.flush();
+    assert.deepEqual(names(h), ["HICP", "CPI"]);
+    assert.equal(time(h).textContent, "—");
+    assert.equal(time(h, 1).textContent, "14:30");
+    assert.match(h.officialStatus.firstElementChild.textContent, /BEA niedostępne/);
+    response = null;
+    await h.refresh();
+    assert.match(h.officialStatus.firstElementChild.textContent, /BLS nieaktualne/);
+    assert.equal(h.container.children[1].getAttribute("data-stale"), "true");
+    assert.equal(h.requests.length, 0);
+});
+
+test("official mode distinguishes a verified empty window from unavailable and expired calendars", async () => {
+    const macro = require("../js/calendar-model.js");
+    const now = Date.parse("2026-11-28T12:00:00Z");
+    const stamp = new Date(now).toISOString();
+    const sources = macro.initialOfficialSources();
+    for (const name of Object.keys(sources))
+        sources[name] = { status: "fresh", coverage: "complete", checkedAt: stamp, lastSuccessAt: stamp };
+    let snapshot = macro.buildOfficialSnapshot([], sources, now);
+    const h = harness([], { now: stamp, official: true, snapshot: () => snapshot });
+    await h.flush();
+    assert.match(h.container.textContent, /brak nadchodzących wydarzeń/);
+    assert.equal(h.officialStatus.hidden, true);
+    snapshot = macro.buildOfficialSnapshot([], macro.initialOfficialSources(), now);
+    await h.refresh();
+    assert.match(h.container.textContent, /kalendarz niedostępny/);
+    assert.match(h.officialStatus.firstElementChild.textContent, /BLS niedostępne/);
+    h.setNow("2026-12-14T10:00:00Z");
+    await h.refresh();
+    assert.match(h.container.textContent, /kalendarz niedostępny/);
+    assert.equal(h.requests.length, 0);
+});
 
 function names(h) { return h.container.children.map(row => row.children[1].children[0].textContent); }
 function time(h, index = 0) { return h.container.children[index].children[0].children[1]; }

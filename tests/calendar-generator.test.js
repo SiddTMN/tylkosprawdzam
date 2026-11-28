@@ -4,7 +4,7 @@ const assert = require("node:assert/strict");
 const fs = require("node:fs/promises");
 const os = require("node:os");
 const path = require("node:path");
-const { generate } = require("../scripts/generate-macro-calendar.cjs");
+const { generate } = require("../scripts/macro-calendar/legacy-generator.cjs");
 const { buildSnapshot, parseSnapshot, selectUpcoming } = require("../js/calendar-model.js");
 const now = Date.parse("2026-10-08T10:00:00Z");
 const record = (name, extra = {}) => ({ name, date: "2026-10-08",

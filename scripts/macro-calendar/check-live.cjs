@@ -10,7 +10,7 @@ async function main() {
         const result = await adapter(request, range, now);
         if (result.diagnostic || (result.partial && id !== "TreasuryDirect"))
             throw new Error(result.diagnostic || "calendar coverage incomplete");
-        return result.events.length + " valid releases";
+        return result.events.length + " valid releases" + (result.partial ? " (partial coverage)" : "");
     }]);
     for (const [id, url] of Object.entries(probes)) {
         checks.push([id, async () => {

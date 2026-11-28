@@ -1,6 +1,6 @@
 "use strict";
 const treasury = require("../../js/treasury-model.js");
-const { within } = require("./schedules.cjs");
+const { within, isoDay } = require("./schedules.cjs");
 const FISCAL = "https://api.fiscaldata.treasury.gov/services/api/fiscal_service/v1/accounting/od/";
 const HISTORY = FISCAL + "treasury_securities_auctions_v2";
 const UPCOMING = FISCAL + "upcoming_auctions_v2";
@@ -33,12 +33,16 @@ async function readHistory(request, cusips) {
 function originalTerm(record, history) {
     const currentAuction = record.competitiveAuctionCloseDate || record.auctionDate;
     const currentIssue = record.issueDate;
-    const rows = history.filter(row => row.cusip === record.cusip &&
-        row.security_type === record.securityType && row.inflation_protected === "No" && row.floating_rate === "No");
-    const matches = rows.filter(row => /^\d{4}-\d{2}-\d{2}$/.test(row.issue_date) &&
-        /^\d{4}-\d{2}-\d{2}$/.test(row.comp_auction_close_date) &&
+    const rows = history.filter(row => row.cusip === record.cusip);
+    const validDay = value => {
+        if (typeof value !== "string" || !/^\d{4}-\d{2}-\d{2}$/.test(value)) return false;
+        try { return isoDay(...value.split("-")) === value; } catch { return false; }
+    };
+    const matches = rows.filter(row => validDay(row.issue_date) && validDay(row.comp_auction_close_date) &&
         row.comp_auction_close_date <= row.issue_date &&
         row.comp_auction_close_date < currentAuction && row.issue_date < currentIssue);
+    if (matches.some(row => row.security_type !== record.securityType ||
+        row.inflation_protected !== "No" || row.floating_rate !== "No")) return null;
     const terms = new Set(matches.map(row => row.original_security_term));
     if (terms.size !== 1) return null;
     const term = [...terms][0];
@@ -67,6 +71,9 @@ async function readAuctions(request, range, now) {
     let partial = historyFailed;
     for (const row of payload) {
         if (requiresHistory(row)) {
+            const auctionDate = row.competitiveAuctionCloseDate || row.auctionDate;
+            if (typeof auctionDate === "string" && /^\d{4}-\d{2}-\d{2}/.test(auctionDate) &&
+                !within(auctionDate.slice(0, 10), range)) continue;
             const verified = row.reopening === "Yes" && originalTerm(row, history);
             if (!verified) { partial = true; continue; }
             records.push({ ...row, originalSecurityTerm: verified.term });
@@ -82,7 +89,7 @@ async function readAuctions(request, range, now) {
             source: "FiscalData", issueDate: evidence.get(event.id)
         } : null }));
     // Treasury only describes published or preliminary auctions and does not commit to 14 days of coverage.
-    return { events, partial, coverage: "limited", diagnostic: historyFailed ? "Fiscal Data tenure lookup failed" : null };
+    return { events, partial, coverage: "limited", diagnostic: historyFailed ? "Fiscal Data tenor lookup failed" : null };
 }
 
 module.exports = { FISCAL, HISTORY, UPCOMING, readAuctions, originalTerm, historyRequest };

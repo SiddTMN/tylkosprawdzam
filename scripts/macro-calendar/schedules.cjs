@@ -16,7 +16,7 @@ const titles = {
     BLS: [[/^Consumer Price Index$/i, "cpi"], [/^Producer Price Index$/i, "ppi"],
         [/^Employment Situation$/i, "employment", "Employment Situation (NFP · stopa bezrobocia)"],
         [/^Job Openings and Labor Turnover Survey$/i, "jolts"]],
-    BEA: [[/^Personal Income and Outlays(?=,|$)/i, "pce", "PCE"],
+    BEA: [[/^Personal Income and Outlays(?=,|$)/i, "pce"],
         [/^Gross Domestic Product(?=,|$)/i, "usGdp"],
         [/^U\.S\. International Trade in Goods and Services(?=,|$)/i, "usTrade"]],
     Eurostat: [[/^(?:Flash estimate inflation euro area|Inflation \(HICP\))$/i, "hicp"],
@@ -95,16 +95,13 @@ function parseScheduleIcs(body, source, range) {
                 if (rule) {
                     if (entry.hasProperty("rrule") || entry.hasProperty("rdate") || entry.hasProperty("recurrence-id"))
                         throw new Error("Unexpected recurring economic release");
-                    event = { type: rule[1], name: rule[2] || name, ...timing };
+                    event = { type: rule[1], name: rule[1] === "pce" ? "PCE · " + name : rule[2] || name, ...timing };
                 }
             } catch {
                 if (rule || !name) partial = true;
             }
         }
-        if (source === "Eurostat") {
-            if (event) events.push(event);
-            continue;
-        }
+        // Identity is scoped to the response. Eurostat regenerates its UIDs between requests.
         if (!rule && !cancelled) continue;
         const sequence = entry.getFirstPropertyValue("sequence") ?? 0;
         if (typeof uid !== "string" || !uid || !Number.isSafeInteger(sequence) || sequence < 0) {
@@ -154,23 +151,26 @@ function parseFedMonth(html, month) {
     if (!title || !summary(title).endsWith(MONTHS[Number(index) - 1] + " " + year))
         throw new Error("Unexpected Federal Reserve monthly calendar");
     const rows = elements(document.children, node => hasClass(node, "row"));
-    const events = [];
+    const events = [], cancellations = new Set();
     let partial = false;
     for (const row of rows) {
         const columns = childTags(row);
         if (columns.length !== 3 || !hasClass(columns[0], "col-xs-2") ||
             !hasClass(columns[1], "col-xs-7") || !hasClass(columns[2], "col-xs-3")) continue;
-        const rule = fedTypes[summary(childTags(columns[1])[0] || columns[1])];
+        const title = summary(childTags(columns[1])[0] || columns[1]);
+        const cancelled = /\s*[-–(]?\s*cancel(?:l)?ed\)?$/i.test(title);
+        const rule = fedTypes[title.replace(/\s*[-–(]?\s*cancel(?:l)?ed\)?$/i, "")];
         if (!rule) continue;
         try {
             const date = isoDay(year, index, summary(columns[2]));
+            if (cancelled) { cancellations.add(rule[0] + ":" + date); continue; }
             const clock = /^(\d{1,2}):([0-5]\d) ([ap])\.m\.$/i.exec(summary(columns[0]));
             if (!clock || +clock[1] < 1 || +clock[1] > 12) throw new Error("Missing FOMC time");
             const instant = zonedInstant(date, +clock[1] % 12 + (clock[3].toLowerCase() === "p" ? 12 : 0), +clock[2], ET);
             events.push({ type: rule[0], name: rule[1], date, instant });
         } catch { partial = true; }
     }
-    return { events: uniqueEvents(events), partial };
+    return { events: uniqueEvents(events), cancellations, partial };
 }
 function parseFedYear(html, range) {
     const wantedYears = new Set(rangeMonths(range).map(month => month.slice(0, 4)));
@@ -207,9 +207,13 @@ async function readFed(request, range) {
     ]);
     if ([annualResult, ...monthlyResults].every(result => result.status === "rejected"))
         throw new Error("Federal Reserve annual and monthly calendars unavailable");
-    const events = monthlyResults.flatMap(result => result.value?.events || []).filter(event => within(event.date, range));
+    const cancellations = new Set(monthlyResults.flatMap(result => [...(result.value?.cancellations || [])]));
+    const active = event => !cancellations.has(event.type + ":" + event.date);
+    const events = monthlyResults.flatMap(result => result.value?.events || [])
+        .filter(event => within(event.date, range) && active(event));
     let partial = [annualResult, ...monthlyResults].some(result => result.status === "rejected" || result.value.partial);
     for (const event of annualResult.value?.events || []) {
+        if (!active(event)) continue;
         if (!events.some(row => row.type === event.type && row.date === event.date)) {
             // A published monthly decision on a different date supersedes the tentative annual date.
             if (!events.some(row => row.type === event.type && row.date.slice(0, 7) === event.date.slice(0, 7)))
@@ -229,7 +233,7 @@ function datePairs(html) {
     return lists.flatMap(list => {
         const nodes = childTags(list);
         return nodes.flatMap((node, index) => node.name === "dt" && nodes[index + 1]?.name === "dd"
-            ? [[summary(node), summary(nodes[index + 1])]] : []);
+            ? [[summary(node), DomUtils.getText(nodes[index + 1]).replace(/\s+/g, " ").trim()]] : []);
     });
 }
 function parseEcbAnnual(html, range) {
@@ -283,8 +287,8 @@ async function readEcb(request, range) {
     ]);
     if (annual.status === "rejected" && weekly.status === "rejected")
         throw new Error("ECB annual and weekly calendars unavailable");
-    const details = weekly.value?.events || [];
     const cancelled = weekly.value?.cancellations || new Set();
+    const details = (weekly.value?.events || []).filter(event => !cancelled.has(event.type + ":" + event.date));
     const dates = (annual.value || []).filter(event => !cancelled.has(event.type + ":" + event.date) &&
         !details.some(row => row.type === event.type && row.date === event.date));
     return { events: details.concat(dates),
@@ -292,4 +296,4 @@ async function readEcb(request, range) {
 }
 
 module.exports = { BLS, BEA, BEA_CONTROL, EUROSTAT, FED, ECB, ECB_WEEKLY, parseScheduleIcs, checkBea,
-    readFed, parseFedMonth, parseFedYear, readEcb, parseEcbAnnual, parseEcbWeekly, within };
+    readFed, parseFedMonth, parseFedYear, readEcb, parseEcbAnnual, parseEcbWeekly, within, isoDay };

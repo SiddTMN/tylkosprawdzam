@@ -141,11 +141,25 @@
                     <h2 id="macro-calendar-title">Kalendarz makro</h2>
                 </div>
             </div>
-            <div id="calendar-events" class="calendar-events">
+            <div id="calendar-events" class="calendar-events" data-macro-mode="official" aria-live="polite">
                 <div class="calendar-loading">pobieranie kalendarza...</div>
             </div>
-            <a class="calendar-source" href="https://www.financecalendar.com/"
-                target="_blank" rel="noopener noreferrer">dane: FinanceCalendar</a>
+            <div id="macro-calendar-status" role="status" hidden><span class="calendar-source"></span></div>
+            <div id="macro-official-attribution">
+                <div class="calendar-source">
+                    Dane: <a href="https://www.bls.gov/schedule/news_release/" rel="noopener">BLS</a> ·
+                    <a href="https://www.bea.gov/news/schedule" rel="noopener">BEA</a> ·
+                    <a href="https://www.federalreserve.gov/monetarypolicy/fomccalendars.htm" rel="noopener">Fed</a> ·
+                    <a href="https://www.treasurydirect.gov/auctions/auction-announcements/" rel="noopener">TreasuryDirect</a> /
+                    <a href="https://fiscaldata.treasury.gov/datasets/treasury-securities-auctions-data/" rel="noopener">Fiscal Data</a> ·
+                    <a href="https://ec.europa.eu/eurostat/news/euro-indicators/release-calendar" rel="noopener">Eurostat</a> ·
+                    <a href="https://www.ecb.europa.eu/press/calendars/mgcgc/html/index.en.html" rel="noopener">EBC</a>
+                    <span title="Nazwy i daty znormalizowane, czas przeliczony na Warszawę. Ważność ustala projekt."> · dane dostosowane</span>
+                </div>
+            </div>
+            <div id="macro-legacy-attribution" hidden>
+                <a class="calendar-source" href="https://www.financecalendar.com/" rel="noopener">dane: FinanceCalendar</a>
+            </div>
         </section>
 
         <section class="calendar-column" aria-labelledby="crypto-calendar-title">
@@ -314,6 +328,7 @@
     </div>
 
     <script src="js/app.js"></script>
+    <script src="js/macro-policy.js"></script>
     <script src="js/treasury-model.js"></script>
     <script src="js/calendar-model.js"></script>
     <script src="js/calendar.js"></script>

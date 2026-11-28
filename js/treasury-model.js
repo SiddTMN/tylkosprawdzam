@@ -1,8 +1,8 @@
 // Official TreasuryDirect auction adapter, shared by CI and the browser validator.
 (function (root, factory) {
-    if (typeof module === "object" && module.exports) module.exports = factory();
-    else root.TreasuryCalendarModel = factory();
-})(typeof globalThis !== "undefined" ? globalThis : this, () => {
+    if (typeof module === "object" && module.exports) module.exports = factory(require("./macro-policy.js"));
+    else root.TreasuryCalendarModel = factory(root.MacroCalendarPolicy);
+})(typeof globalThis !== "undefined" ? globalThis : this, (policy) => {
     "use strict";
     const SOURCE = "TreasuryDirect";
     const ENDPOINT = "https://www.treasurydirect.gov/TA_WS/securities/upcoming?format=json";
@@ -142,7 +142,7 @@
                 name: "US Treasury " + tenor + "Y Auction" + (reopening ? " (reopening)" : ""),
                 category: "TreasuryDirect · " + (announced ? "potwierdzona" : "wstępny termin"),
                 // Site policy, not a rating supplied by Treasury.
-                impact: tenor >= 10 ? "high" : "medium", kind, sortAt,
+                impact: policy.impact["treasury" + tenor], kind, sortAt,
                 expiresAt: officialTime ? sortAt : zonedInstant(nextDay, 0, 0, "Europe/Warsaw"),
                 cusip: r.cusip, securityType: r.securityType, originalTerm: r.originalSecurityTerm,
                 remainingTerm: r.securityTerm, reopening, auctionDate, settlementDate, announcementDate,
