@@ -1,12 +1,12 @@
 {
   "schemaVersion": 3,
   "source": "official-macro",
-  "generatedAt": "2026-12-01T11:48:11.058Z",
+  "generatedAt": "2026-12-02T10:50:50.437Z",
   "queryTimezone": "UTC",
   "displayTimezone": "Europe/Warsaw",
   "range": {
-    "from": "2026-12-01",
-    "to": "2026-12-15"
+    "from": "2026-12-02",
+    "to": "2026-12-16"
   },
   "sources": {
     "BLS": {
@@ -18,46 +18,35 @@
     "BEA": {
       "status": "fresh",
       "coverage": "complete",
-      "checkedAt": "2026-12-01T11:48:09.066Z",
-      "lastSuccessAt": "2026-12-01T11:48:09.066Z"
+      "checkedAt": "2026-12-02T10:50:48.324Z",
+      "lastSuccessAt": "2026-12-02T10:50:48.324Z"
     },
     "FederalReserve": {
       "status": "fresh",
       "coverage": "complete",
-      "checkedAt": "2026-12-01T11:48:09.014Z",
-      "lastSuccessAt": "2026-12-01T11:48:09.014Z"
+      "checkedAt": "2026-12-02T10:50:48.257Z",
+      "lastSuccessAt": "2026-12-02T10:50:48.257Z"
     },
     "TreasuryDirect": {
       "status": "partial",
       "coverage": "limited",
-      "checkedAt": "2026-12-01T11:48:09.744Z",
-      "lastSuccessAt": "2026-12-01T11:48:09.744Z"
+      "checkedAt": "2026-12-02T10:50:48.602Z",
+      "lastSuccessAt": "2026-12-02T10:50:48.602Z"
     },
     "Eurostat": {
       "status": "fresh",
       "coverage": "complete",
-      "checkedAt": "2026-12-01T11:48:11.058Z",
-      "lastSuccessAt": "2026-12-01T11:48:11.058Z"
+      "checkedAt": "2026-12-02T10:50:50.437Z",
+      "lastSuccessAt": "2026-12-02T10:50:50.437Z"
     },
     "ECB": {
       "status": "fresh",
       "coverage": "complete",
-      "checkedAt": "2026-12-01T11:48:09.926Z",
-      "lastSuccessAt": "2026-12-01T11:48:09.926Z"
+      "checkedAt": "2026-12-02T10:50:48.805Z",
+      "lastSuccessAt": "2026-12-02T10:50:48.805Z"
     }
   },
   "events": [
-    {
-      "source": "Eurostat",
-      "type": "hicp",
-      "name": "Flash estimate inflation euro area",
-      "category": "Eurostat",
-      "date": "2026-12-01",
-      "impact": "high",
-      "kind": "unknown-time",
-      "sortAt": 1796079600000,
-      "expiresAt": 1796166000000
-    },
     {
       "source": "Eurostat",
       "type": "ppi",
@@ -172,6 +161,17 @@
         "source": "FiscalData",
         "issueDate": "2026-11-16"
       }
+    },
+    {
+      "source": "Eurostat",
+      "type": "euroTrade",
+      "name": "International trade in goods",
+      "category": "Eurostat",
+      "date": "2026-12-16",
+      "impact": "medium",
+      "kind": "unknown-time",
+      "sortAt": 1797375600000,
+      "expiresAt": 1797462000000
     }
   ]
 }
