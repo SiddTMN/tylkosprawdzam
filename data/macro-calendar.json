@@ -1,12 +1,12 @@
 {
   "schemaVersion": 3,
   "source": "official-macro",
-  "generatedAt": "2026-12-02T10:50:50.437Z",
+  "generatedAt": "2026-12-03T13:22:51.107Z",
   "queryTimezone": "UTC",
   "displayTimezone": "Europe/Warsaw",
   "range": {
-    "from": "2026-12-02",
-    "to": "2026-12-16"
+    "from": "2026-12-03",
+    "to": "2026-12-17"
   },
   "sources": {
     "BLS": {
@@ -18,32 +18,32 @@
     "BEA": {
       "status": "fresh",
       "coverage": "complete",
-      "checkedAt": "2026-12-02T10:50:48.324Z",
-      "lastSuccessAt": "2026-12-02T10:50:48.324Z"
+      "checkedAt": "2026-12-03T13:22:48.817Z",
+      "lastSuccessAt": "2026-12-03T13:22:48.817Z"
     },
     "FederalReserve": {
       "status": "fresh",
       "coverage": "complete",
-      "checkedAt": "2026-12-02T10:50:48.257Z",
-      "lastSuccessAt": "2026-12-02T10:50:48.257Z"
+      "checkedAt": "2026-12-03T13:22:48.596Z",
+      "lastSuccessAt": "2026-12-03T13:22:48.596Z"
     },
     "TreasuryDirect": {
       "status": "partial",
       "coverage": "limited",
-      "checkedAt": "2026-12-02T10:50:48.602Z",
-      "lastSuccessAt": "2026-12-02T10:50:48.602Z"
+      "checkedAt": "2026-12-03T13:22:49.011Z",
+      "lastSuccessAt": "2026-12-03T13:22:49.011Z"
     },
     "Eurostat": {
       "status": "fresh",
       "coverage": "complete",
-      "checkedAt": "2026-12-02T10:50:50.437Z",
-      "lastSuccessAt": "2026-12-02T10:50:50.437Z"
+      "checkedAt": "2026-12-03T13:22:51.107Z",
+      "lastSuccessAt": "2026-12-03T13:22:51.107Z"
     },
     "ECB": {
       "status": "fresh",
       "coverage": "complete",
-      "checkedAt": "2026-12-02T10:50:48.805Z",
-      "lastSuccessAt": "2026-12-02T10:50:48.805Z"
+      "checkedAt": "2026-12-03T13:22:49.210Z",
+      "lastSuccessAt": "2026-12-03T13:22:49.210Z"
     }
   },
   "events": [
@@ -172,6 +172,39 @@
       "kind": "unknown-time",
       "sortAt": 1797375600000,
       "expiresAt": 1797462000000
+    },
+    {
+      "source": "Eurostat",
+      "type": "hicp",
+      "name": "Inflation (HICP)",
+      "category": "Eurostat",
+      "date": "2026-12-17",
+      "impact": "high",
+      "kind": "unknown-time",
+      "sortAt": 1797462000000,
+      "expiresAt": 1797548400000
+    },
+    {
+      "source": "ECB",
+      "type": "ecbDecision",
+      "name": "EBC – decyzja monetarna",
+      "category": "EBC",
+      "date": "2026-12-17",
+      "impact": "high",
+      "kind": "unknown-time",
+      "sortAt": 1797462000000,
+      "expiresAt": 1797548400000
+    },
+    {
+      "source": "ECB",
+      "type": "ecbConference",
+      "name": "EBC – konferencja prasowa",
+      "category": "EBC",
+      "date": "2026-12-17",
+      "impact": "high",
+      "kind": "unknown-time",
+      "sortAt": 1797462000000,
+      "expiresAt": 1797548400000
     }
   ]
 }
