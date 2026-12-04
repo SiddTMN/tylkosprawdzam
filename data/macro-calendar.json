@@ -1,12 +1,12 @@
 {
   "schemaVersion": 3,
   "source": "official-macro",
-  "generatedAt": "2026-12-03T13:22:51.107Z",
+  "generatedAt": "2026-12-04T08:36:23.558Z",
   "queryTimezone": "UTC",
   "displayTimezone": "Europe/Warsaw",
   "range": {
-    "from": "2026-12-03",
-    "to": "2026-12-17"
+    "from": "2026-12-04",
+    "to": "2026-12-18"
   },
   "sources": {
     "BLS": {
@@ -18,46 +18,35 @@
     "BEA": {
       "status": "fresh",
       "coverage": "complete",
-      "checkedAt": "2026-12-03T13:22:48.817Z",
-      "lastSuccessAt": "2026-12-03T13:22:48.817Z"
+      "checkedAt": "2026-12-04T08:36:21.704Z",
+      "lastSuccessAt": "2026-12-04T08:36:21.704Z"
     },
     "FederalReserve": {
       "status": "fresh",
       "coverage": "complete",
-      "checkedAt": "2026-12-03T13:22:48.596Z",
-      "lastSuccessAt": "2026-12-03T13:22:48.596Z"
+      "checkedAt": "2026-12-04T08:36:21.772Z",
+      "lastSuccessAt": "2026-12-04T08:36:21.772Z"
     },
     "TreasuryDirect": {
-      "status": "partial",
+      "status": "fresh",
       "coverage": "limited",
-      "checkedAt": "2026-12-03T13:22:49.011Z",
-      "lastSuccessAt": "2026-12-03T13:22:49.011Z"
+      "checkedAt": "2026-12-04T08:36:21.723Z",
+      "lastSuccessAt": "2026-12-04T08:36:21.723Z"
     },
     "Eurostat": {
       "status": "fresh",
       "coverage": "complete",
-      "checkedAt": "2026-12-03T13:22:51.107Z",
-      "lastSuccessAt": "2026-12-03T13:22:51.107Z"
+      "checkedAt": "2026-12-04T08:36:23.558Z",
+      "lastSuccessAt": "2026-12-04T08:36:23.558Z"
     },
     "ECB": {
       "status": "fresh",
       "coverage": "complete",
-      "checkedAt": "2026-12-03T13:22:49.210Z",
-      "lastSuccessAt": "2026-12-03T13:22:49.210Z"
+      "checkedAt": "2026-12-04T08:36:22.077Z",
+      "lastSuccessAt": "2026-12-04T08:36:22.077Z"
     }
   },
   "events": [
-    {
-      "source": "Eurostat",
-      "type": "ppi",
-      "name": "Industrial producer prices, domestic market",
-      "category": "Eurostat",
-      "date": "2026-12-03",
-      "impact": "medium",
-      "kind": "unknown-time",
-      "sortAt": 1796252400000,
-      "expiresAt": 1796338800000
-    },
     {
       "source": "Eurostat",
       "type": "euroGdp",
@@ -70,36 +59,6 @@
       "expiresAt": 1796684400000
     },
     {
-      "source": "TreasuryDirect",
-      "id": "TreasuryDirect:91282CRX1:2026-12-08",
-      "name": "US Treasury 10Y Auction (reopening)",
-      "category": "TreasuryDirect · wstępny termin",
-      "impact": "high",
-      "kind": "unknown-time",
-      "sortAt": 1796684400000,
-      "expiresAt": 1796770800000,
-      "cusip": "91282CRX1",
-      "securityType": "Note",
-      "originalTerm": "10-Year",
-      "remainingTerm": "9-Year 11-Month",
-      "reopening": true,
-      "auctionDate": "2026-12-08",
-      "settlementDate": "2026-12-15",
-      "announcementDate": "2026-12-03",
-      "maturityDate": null,
-      "confirmation": "tentative",
-      "timeZone": "America/New_York",
-      "timeBasis": "unconfirmed",
-      "competitiveClose": null,
-      "noncompetitiveClose": null,
-      "offeringAmount": null,
-      "announcementUrl": null,
-      "tenorEvidence": {
-        "source": "FiscalData",
-        "issueDate": "2026-11-16"
-      }
-    },
-    {
       "source": "BEA",
       "type": "usTrade",
       "name": "U.S. International Trade in Goods and Services, October 2026",
@@ -109,6 +68,33 @@
       "kind": "timed",
       "sortAt": 1796736600000,
       "expiresAt": 1796736600000
+    },
+    {
+      "source": "TreasuryDirect",
+      "id": "TreasuryDirect:91282CRX1:2026-12-08",
+      "name": "US Treasury 10Y Auction (reopening)",
+      "category": "TreasuryDirect · potwierdzona",
+      "impact": "high",
+      "kind": "timed",
+      "sortAt": 1796752800000,
+      "expiresAt": 1796752800000,
+      "cusip": "91282CRX1",
+      "securityType": "Note",
+      "originalTerm": "10-Year",
+      "remainingTerm": "9-Year 11-Month",
+      "reopening": true,
+      "auctionDate": "2026-12-08",
+      "settlementDate": "2026-12-15",
+      "announcementDate": "2026-12-03",
+      "maturityDate": "2036-11-15",
+      "confirmation": "announced",
+      "timeZone": "America/New_York",
+      "timeBasis": "competitive-bid-close",
+      "competitiveClose": "13:00",
+      "noncompetitiveClose": "12:00",
+      "offeringAmount": "39000000000",
+      "announcementUrl": "https://www.treasurydirect.gov/instit/annceresult/press/preanre/2026/A_20261203_5.pdf",
+      "tenorEvidence": null
     },
     {
       "source": "FederalReserve",
@@ -136,11 +122,11 @@
       "source": "TreasuryDirect",
       "id": "TreasuryDirect:912810UY2:2026-12-10",
       "name": "US Treasury 30Y Auction (reopening)",
-      "category": "TreasuryDirect · wstępny termin",
+      "category": "TreasuryDirect · potwierdzona",
       "impact": "high",
-      "kind": "unknown-time",
-      "sortAt": 1796857200000,
-      "expiresAt": 1796943600000,
+      "kind": "timed",
+      "sortAt": 1796925600000,
+      "expiresAt": 1796925600000,
       "cusip": "912810UY2",
       "securityType": "Bond",
       "originalTerm": "30-Year",
@@ -149,18 +135,15 @@
       "auctionDate": "2026-12-10",
       "settlementDate": "2026-12-15",
       "announcementDate": "2026-12-03",
-      "maturityDate": null,
-      "confirmation": "tentative",
+      "maturityDate": "2056-11-15",
+      "confirmation": "announced",
       "timeZone": "America/New_York",
-      "timeBasis": "unconfirmed",
-      "competitiveClose": null,
-      "noncompetitiveClose": null,
-      "offeringAmount": null,
-      "announcementUrl": null,
-      "tenorEvidence": {
-        "source": "FiscalData",
-        "issueDate": "2026-11-16"
-      }
+      "timeBasis": "competitive-bid-close",
+      "competitiveClose": "13:00",
+      "noncompetitiveClose": "12:00",
+      "offeringAmount": "22000000000",
+      "announcementUrl": "https://www.treasurydirect.gov/instit/annceresult/press/preanre/2026/A_20261203_6.pdf",
+      "tenorEvidence": null
     },
     {
       "source": "Eurostat",
