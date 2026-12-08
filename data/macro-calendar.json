@@ -1,7 +1,7 @@
 {
   "schemaVersion": 3,
   "source": "official-macro",
-  "generatedAt": "2026-12-08T07:41:22.296Z",
+  "generatedAt": "2026-12-08T20:24:55.900Z",
   "queryTimezone": "UTC",
   "displayTimezone": "Europe/Warsaw",
   "range": {
@@ -18,73 +18,35 @@
     "BEA": {
       "status": "fresh",
       "coverage": "complete",
-      "checkedAt": "2026-12-08T07:41:20.423Z",
-      "lastSuccessAt": "2026-12-08T07:41:20.423Z"
+      "checkedAt": "2026-12-08T20:24:53.862Z",
+      "lastSuccessAt": "2026-12-08T20:24:53.862Z"
     },
     "FederalReserve": {
       "status": "fresh",
       "coverage": "complete",
-      "checkedAt": "2026-12-08T07:41:20.233Z",
-      "lastSuccessAt": "2026-12-08T07:41:20.233Z"
+      "checkedAt": "2026-12-08T20:24:53.813Z",
+      "lastSuccessAt": "2026-12-08T20:24:53.813Z"
     },
     "TreasuryDirect": {
       "status": "fresh",
       "coverage": "limited",
-      "checkedAt": "2026-12-08T07:41:20.330Z",
-      "lastSuccessAt": "2026-12-08T07:41:20.330Z"
+      "checkedAt": "2026-12-08T20:24:53.906Z",
+      "lastSuccessAt": "2026-12-08T20:24:53.906Z"
     },
     "Eurostat": {
       "status": "fresh",
       "coverage": "complete",
-      "checkedAt": "2026-12-08T07:41:22.296Z",
-      "lastSuccessAt": "2026-12-08T07:41:22.296Z"
+      "checkedAt": "2026-12-08T20:24:55.900Z",
+      "lastSuccessAt": "2026-12-08T20:24:55.900Z"
     },
     "ECB": {
       "status": "fresh",
       "coverage": "complete",
-      "checkedAt": "2026-12-08T07:41:21.204Z",
-      "lastSuccessAt": "2026-12-08T07:41:21.204Z"
+      "checkedAt": "2026-12-08T20:24:54.394Z",
+      "lastSuccessAt": "2026-12-08T20:24:54.394Z"
     }
   },
   "events": [
-    {
-      "source": "BEA",
-      "type": "usTrade",
-      "name": "U.S. International Trade in Goods and Services, October 2026",
-      "category": "BEA",
-      "date": "2026-12-08",
-      "impact": "medium",
-      "kind": "timed",
-      "sortAt": 1796736600000,
-      "expiresAt": 1796736600000
-    },
-    {
-      "source": "TreasuryDirect",
-      "id": "TreasuryDirect:91282CRX1:2026-12-08",
-      "name": "US Treasury 10Y Auction (reopening)",
-      "category": "TreasuryDirect · potwierdzona",
-      "impact": "high",
-      "kind": "timed",
-      "sortAt": 1796752800000,
-      "expiresAt": 1796752800000,
-      "cusip": "91282CRX1",
-      "securityType": "Note",
-      "originalTerm": "10-Year",
-      "remainingTerm": "9-Year 11-Month",
-      "reopening": true,
-      "auctionDate": "2026-12-08",
-      "settlementDate": "2026-12-15",
-      "announcementDate": "2026-12-03",
-      "maturityDate": "2036-11-15",
-      "confirmation": "announced",
-      "timeZone": "America/New_York",
-      "timeBasis": "competitive-bid-close",
-      "competitiveClose": "13:00",
-      "noncompetitiveClose": "12:00",
-      "offeringAmount": "39000000000",
-      "announcementUrl": "https://www.treasurydirect.gov/instit/annceresult/press/preanre/2026/A_20261203_5.pdf",
-      "tenorEvidence": null
-    },
     {
       "source": "FederalReserve",
       "type": "fomcDecision",
