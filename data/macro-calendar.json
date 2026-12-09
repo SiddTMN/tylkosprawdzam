@@ -1,12 +1,12 @@
 {
   "schemaVersion": 3,
   "source": "official-macro",
-  "generatedAt": "2026-12-08T20:24:55.900Z",
+  "generatedAt": "2026-12-09T05:42:50.665Z",
   "queryTimezone": "UTC",
   "displayTimezone": "Europe/Warsaw",
   "range": {
-    "from": "2026-12-08",
-    "to": "2026-12-22"
+    "from": "2026-12-09",
+    "to": "2026-12-23"
   },
   "sources": {
     "BLS": {
@@ -16,34 +16,34 @@
       "lastSuccessAt": null
     },
     "BEA": {
-      "status": "fresh",
-      "coverage": "complete",
-      "checkedAt": "2026-12-08T20:24:53.862Z",
-      "lastSuccessAt": "2026-12-08T20:24:53.862Z"
+      "status": "partial",
+      "coverage": "limited",
+      "checkedAt": "2026-12-09T05:42:48.733Z",
+      "lastSuccessAt": "2026-12-09T05:42:48.733Z"
     },
     "FederalReserve": {
       "status": "fresh",
       "coverage": "complete",
-      "checkedAt": "2026-12-08T20:24:53.813Z",
-      "lastSuccessAt": "2026-12-08T20:24:53.813Z"
+      "checkedAt": "2026-12-09T05:42:48.747Z",
+      "lastSuccessAt": "2026-12-09T05:42:48.747Z"
     },
     "TreasuryDirect": {
       "status": "fresh",
       "coverage": "limited",
-      "checkedAt": "2026-12-08T20:24:53.906Z",
-      "lastSuccessAt": "2026-12-08T20:24:53.906Z"
+      "checkedAt": "2026-12-09T05:42:48.842Z",
+      "lastSuccessAt": "2026-12-09T05:42:48.842Z"
     },
     "Eurostat": {
       "status": "fresh",
       "coverage": "complete",
-      "checkedAt": "2026-12-08T20:24:55.900Z",
-      "lastSuccessAt": "2026-12-08T20:24:55.900Z"
+      "checkedAt": "2026-12-09T05:42:50.665Z",
+      "lastSuccessAt": "2026-12-09T05:42:50.665Z"
     },
     "ECB": {
       "status": "fresh",
       "coverage": "complete",
-      "checkedAt": "2026-12-08T20:24:54.394Z",
-      "lastSuccessAt": "2026-12-08T20:24:54.394Z"
+      "checkedAt": "2026-12-09T05:42:49.340Z",
+      "lastSuccessAt": "2026-12-09T05:42:49.340Z"
     }
   },
   "events": [
@@ -139,6 +139,17 @@
       "kind": "unknown-time",
       "sortAt": 1797462000000,
       "expiresAt": 1797548400000
+    },
+    {
+      "source": "BEA",
+      "type": "pce",
+      "name": "PCE · Personal Income and Outlays, November 2026",
+      "category": "BEA",
+      "date": "2026-12-23",
+      "impact": "high",
+      "kind": "timed",
+      "sortAt": 1798032600000,
+      "expiresAt": 1798032600000
     }
   ]
 }
