@@ -55,6 +55,8 @@ test('Pages rejects an invalid macro snapshot before creating an artifact',async
 test('Pages keeps the original age and coverage of previously validated stale macro records',async t=>{
  const opts=await fixture(t),now=Date.parse('2026-11-28T12:00:00Z'),prior=now-60_000;
  const priorIso=new Date(prior).toISOString();
+ // Keep clock-pinned macro coverage independent of the live crypto dataset.
+ await fs.writeFile(path.join(opts.root,'data/crypto-manual.json'),JSON.stringify(manual()));
  const initial=macro.initialOfficialSources();
  initial.Eurostat={status:'stale',coverage:'complete',lastSuccessAt:priorIso,checkedAt:priorIso};
  const event=macro.officialEvent('Eurostat',{type:'hicp',name:'HICP',date:'2026-12-10'});

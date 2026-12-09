@@ -71,6 +71,76 @@
       "sourceUrl": null,
       "verifiedAt": "2026-11-18T22:27:57Z",
       "origin": "manual"
+    },
+    {
+      "id": "dot-ama-x-2026-12-09",
+      "assets": ["DOT"],
+      "title": "Sesja pytań i odpowiedzi Polkadot na X",
+      "description": "Sesja z Billem Laboonem zapowiedziana na 13:00 czasu polskiego.",
+      "period": {"precision": "day", "date": "2026-12-09"},
+      "startsAt": "2026-12-09T12:00:00Z",
+      "impact": "low",
+      "confidence": "expected",
+      "status": "planned",
+      "sourceUrl": "https://x.com/Polkadot/status/2128796792062185850",
+      "verifiedAt": "2026-12-09T09:22:44Z",
+      "origin": "manual"
+    },
+    {
+      "id": "dot-treasury-2026-12-09",
+      "assets": ["DOT"],
+      "title": "Rozliczenie skarbca Polkadot i planowane spalanie DOT",
+      "description": "Koniec okresu wydatkowego skarbca. Kwota spalania jest szacunkowa.",
+      "period": {"precision": "day", "date": "2026-12-09"},
+      "startsAt": null,
+      "impact": "medium",
+      "confidence": "expected",
+      "status": "planned",
+      "sourceUrl": "https://polkadot-static.polkassembly.io/calendar",
+      "verifiedAt": "2026-12-09T09:22:44Z",
+      "origin": "manual"
+    },
+    {
+      "id": "dot-treasury-2026-12-18",
+      "assets": ["DOT"],
+      "title": "Rozliczenie skarbca Polkadot",
+      "description": "Przewidywany koniec okresu wydatkowego skarbca według kalendarza zarządzania Polkadot.",
+      "period": {"precision": "day", "date": "2026-12-18"},
+      "startsAt": null,
+      "impact": "low",
+      "confidence": "expected",
+      "status": "planned",
+      "sourceUrl": "https://polkadot-static.polkassembly.io/calendar",
+      "verifiedAt": "2026-12-09T09:22:44Z",
+      "origin": "manual"
+    },
+    {
+      "id": "dot-treasury-2026-12-26",
+      "assets": ["DOT"],
+      "title": "Rozliczenie skarbca Polkadot",
+      "description": "Przewidywany koniec okresu wydatkowego skarbca według kalendarza zarządzania Polkadot.",
+      "period": {"precision": "day", "date": "2026-12-26"},
+      "startsAt": null,
+      "impact": "low",
+      "confidence": "expected",
+      "status": "planned",
+      "sourceUrl": "https://polkadot-static.polkassembly.io/calendar",
+      "verifiedAt": "2026-12-09T09:22:44Z",
+      "origin": "manual"
+    },
+    {
+      "id": "dot-treasury-2027-01-03",
+      "assets": ["DOT"],
+      "title": "Rozliczenie skarbca Polkadot",
+      "description": "Przewidywany koniec okresu wydatkowego skarbca według kalendarza zarządzania Polkadot.",
+      "period": {"precision": "day", "date": "2027-01-03"},
+      "startsAt": null,
+      "impact": "low",
+      "confidence": "expected",
+      "status": "planned",
+      "sourceUrl": "https://polkadot-static.polkassembly.io/calendar",
+      "verifiedAt": "2026-12-09T09:22:44Z",
+      "origin": "manual"
     }
   ]
 }
