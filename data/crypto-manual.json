@@ -85,6 +85,62 @@
       "sourceUrl": "https://x.com/Polkadot/status/2128796792062185850",
       "verifiedAt": "2026-12-09T09:22:44Z",
       "origin": "manual"
+    },
+    {
+      "id": "xlm-developer-meeting-2026-12-10",
+      "assets": ["XLM"],
+      "title": "Spotkanie deweloperów i zespołu protokołu Stellar",
+      "description": "Cotygodniowe spotkanie techniczne społeczności Stellar. Początek o 22:00 czasu polskiego; nie jest to wdrożenie aktualizacji sieci.",
+      "period": {"precision": "day", "date": "2026-12-10"},
+      "startsAt": "2026-12-10T21:00:00Z",
+      "impact": "low",
+      "confidence": "expected",
+      "status": "planned",
+      "sourceUrl": "https://lumenloop.com/research/stellar-weekly-roundup-week-dec-4-2026",
+      "verifiedAt": "2026-12-10T08:28:42Z",
+      "origin": "manual"
+    },
+    {
+      "id": "xlm-town-hall-2026-12-11",
+      "assets": ["XLM"],
+      "title": "Stellar Town Hall",
+      "description": "Zapowiadane spotkanie społeczności Stellar na Discordzie. Godzina nie została potwierdzona.",
+      "period": {"precision": "day", "date": "2026-12-11"},
+      "startsAt": null,
+      "impact": "low",
+      "confidence": "expected",
+      "status": "planned",
+      "sourceUrl": "https://lumenloop.com/research/stellar-weekly-roundup-week-dec-4-2026",
+      "verifiedAt": "2026-12-10T08:28:42Z",
+      "origin": "manual"
+    },
+    {
+      "id": "dot-coretime-29-region-start-2026-12-13",
+      "assets": ["DOT"],
+      "title": "Początek okresu Coretime #29 na Polkadot",
+      "description": "Szacowany początek wykorzystania zasobów obliczeniowych przydzielonych w sprzedaży nr 29. Termin wynika z bloków sieci i może się nieznacznie przesunąć.",
+      "period": {"precision": "day", "date": "2026-12-13"},
+      "startsAt": null,
+      "impact": "low",
+      "confidence": "expected",
+      "status": "planned",
+      "sourceUrl": "https://openshore.io/calendar",
+      "verifiedAt": "2026-12-10T08:28:42Z",
+      "origin": "manual"
+    },
+    {
+      "id": "xlm-stellar-house-accra-2026-12-15",
+      "assets": ["XLM"],
+      "title": "Stellar House Accra",
+      "description": "Spotkanie Stellar Development Foundation w Ghanie dla instytucji finansowych, regulatorów i twórców rozwiązań płatniczych.",
+      "period": {"precision": "day", "date": "2026-12-15"},
+      "startsAt": null,
+      "impact": "low",
+      "confidence": "confirmed",
+      "status": "planned",
+      "sourceUrl": "https://stellar.org/events/stellar-house/accra",
+      "verifiedAt": "2026-12-10T08:28:42Z",
+      "origin": "manual"
     }
   ]
 }
