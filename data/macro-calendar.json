@@ -1,12 +1,12 @@
 {
   "schemaVersion": 3,
   "source": "official-macro",
-  "generatedAt": "2026-12-10T09:34:46.759Z",
+  "generatedAt": "2026-12-11T03:25:25.321Z",
   "queryTimezone": "UTC",
   "displayTimezone": "Europe/Warsaw",
   "range": {
-    "from": "2026-12-10",
-    "to": "2026-12-24"
+    "from": "2026-12-11",
+    "to": "2026-12-25"
   },
   "sources": {
     "BLS": {
@@ -18,62 +18,35 @@
     "BEA": {
       "status": "partial",
       "coverage": "limited",
-      "checkedAt": "2026-12-10T09:34:44.859Z",
-      "lastSuccessAt": "2026-12-10T09:34:44.859Z"
+      "checkedAt": "2026-12-11T03:25:23.561Z",
+      "lastSuccessAt": "2026-12-11T03:25:23.561Z"
     },
     "FederalReserve": {
       "status": "fresh",
       "coverage": "complete",
-      "checkedAt": "2026-12-10T09:34:44.923Z",
-      "lastSuccessAt": "2026-12-10T09:34:44.923Z"
+      "checkedAt": "2026-12-11T03:25:23.605Z",
+      "lastSuccessAt": "2026-12-11T03:25:23.605Z"
     },
     "TreasuryDirect": {
       "status": "fresh",
       "coverage": "limited",
-      "checkedAt": "2026-12-10T09:34:44.926Z",
-      "lastSuccessAt": "2026-12-10T09:34:44.926Z"
+      "checkedAt": "2026-12-11T03:25:23.568Z",
+      "lastSuccessAt": "2026-12-11T03:25:23.568Z"
     },
     "Eurostat": {
       "status": "fresh",
       "coverage": "complete",
-      "checkedAt": "2026-12-10T09:34:46.759Z",
-      "lastSuccessAt": "2026-12-10T09:34:46.759Z"
+      "checkedAt": "2026-12-11T03:25:25.321Z",
+      "lastSuccessAt": "2026-12-11T03:25:25.321Z"
     },
     "ECB": {
       "status": "fresh",
       "coverage": "complete",
-      "checkedAt": "2026-12-10T09:34:45.283Z",
-      "lastSuccessAt": "2026-12-10T09:34:45.283Z"
+      "checkedAt": "2026-12-11T03:25:23.916Z",
+      "lastSuccessAt": "2026-12-11T03:25:23.916Z"
     }
   },
   "events": [
-    {
-      "source": "TreasuryDirect",
-      "id": "TreasuryDirect:912810UY2:2026-12-10",
-      "name": "US Treasury 30Y Auction (reopening)",
-      "category": "TreasuryDirect · potwierdzona",
-      "impact": "high",
-      "kind": "timed",
-      "sortAt": 1796925600000,
-      "expiresAt": 1796925600000,
-      "cusip": "912810UY2",
-      "securityType": "Bond",
-      "originalTerm": "30-Year",
-      "remainingTerm": "29-Year 11-Month",
-      "reopening": true,
-      "auctionDate": "2026-12-10",
-      "settlementDate": "2026-12-15",
-      "announcementDate": "2026-12-03",
-      "maturityDate": "2056-11-15",
-      "confirmation": "announced",
-      "timeZone": "America/New_York",
-      "timeBasis": "competitive-bid-close",
-      "competitiveClose": "13:00",
-      "noncompetitiveClose": "12:00",
-      "offeringAmount": "22000000000",
-      "announcementUrl": "https://www.treasurydirect.gov/instit/annceresult/press/preanre/2026/A_20261203_6.pdf",
-      "tenorEvidence": null
-    },
     {
       "source": "Eurostat",
       "type": "euroTrade",
