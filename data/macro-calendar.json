@@ -1,12 +1,12 @@
 {
   "schemaVersion": 3,
   "source": "official-macro",
-  "generatedAt": "2026-12-15T05:05:05.641Z",
+  "generatedAt": "2026-12-16T01:10:19.499Z",
   "queryTimezone": "UTC",
   "displayTimezone": "Europe/Warsaw",
   "range": {
-    "from": "2026-12-15",
-    "to": "2026-12-29"
+    "from": "2026-12-16",
+    "to": "2026-12-30"
   },
   "sources": {
     "BLS": {
@@ -18,32 +18,32 @@
     "BEA": {
       "status": "partial",
       "coverage": "limited",
-      "checkedAt": "2026-12-15T05:05:03.938Z",
-      "lastSuccessAt": "2026-12-15T05:05:03.938Z"
+      "checkedAt": "2026-12-16T01:10:17.772Z",
+      "lastSuccessAt": "2026-12-16T01:10:17.772Z"
     },
     "FederalReserve": {
       "status": "fresh",
       "coverage": "complete",
-      "checkedAt": "2026-12-15T05:05:03.902Z",
-      "lastSuccessAt": "2026-12-15T05:05:03.902Z"
+      "checkedAt": "2026-12-16T01:10:17.793Z",
+      "lastSuccessAt": "2026-12-16T01:10:17.793Z"
     },
     "TreasuryDirect": {
       "status": "fresh",
       "coverage": "limited",
-      "checkedAt": "2026-12-15T05:05:04.368Z",
-      "lastSuccessAt": "2026-12-15T05:05:04.368Z"
+      "checkedAt": "2026-12-16T01:10:18.012Z",
+      "lastSuccessAt": "2026-12-16T01:10:18.012Z"
     },
     "Eurostat": {
       "status": "fresh",
       "coverage": "complete",
-      "checkedAt": "2026-12-15T05:05:05.641Z",
-      "lastSuccessAt": "2026-12-15T05:05:05.641Z"
+      "checkedAt": "2026-12-16T01:10:19.499Z",
+      "lastSuccessAt": "2026-12-16T01:10:19.499Z"
     },
     "ECB": {
       "status": "fresh",
       "coverage": "complete",
-      "checkedAt": "2026-12-15T05:05:04.224Z",
-      "lastSuccessAt": "2026-12-15T05:05:04.224Z"
+      "checkedAt": "2026-12-16T01:10:18.074Z",
+      "lastSuccessAt": "2026-12-16T01:10:18.074Z"
     }
   },
   "events": [
@@ -101,6 +101,17 @@
       "kind": "timed",
       "sortAt": 1798032600000,
       "expiresAt": 1798032600000
+    },
+    {
+      "source": "FederalReserve",
+      "type": "fomcMinutes",
+      "name": "Protokół FOMC",
+      "category": "Fed",
+      "date": "2026-12-30",
+      "impact": "medium",
+      "kind": "timed",
+      "sortAt": 1798657200000,
+      "expiresAt": 1798657200000
     }
   ]
 }
