@@ -1,7 +1,7 @@
 {
   "schemaVersion": 3,
   "source": "official-macro",
-  "generatedAt": "2026-12-17T11:38:44.294Z",
+  "generatedAt": "2026-12-17T16:32:57.277Z",
   "queryTimezone": "UTC",
   "displayTimezone": "Europe/Warsaw",
   "range": {
@@ -18,32 +18,32 @@
     "BEA": {
       "status": "partial",
       "coverage": "limited",
-      "checkedAt": "2026-12-17T11:38:42.403Z",
-      "lastSuccessAt": "2026-12-17T11:38:42.403Z"
+      "checkedAt": "2026-12-17T16:32:55.212Z",
+      "lastSuccessAt": "2026-12-17T16:32:55.212Z"
     },
     "FederalReserve": {
       "status": "fresh",
       "coverage": "complete",
-      "checkedAt": "2026-12-17T11:38:42.285Z",
-      "lastSuccessAt": "2026-12-17T11:38:42.285Z"
+      "checkedAt": "2026-12-17T16:32:55.171Z",
+      "lastSuccessAt": "2026-12-17T16:32:55.171Z"
     },
     "TreasuryDirect": {
       "status": "fresh",
       "coverage": "limited",
-      "checkedAt": "2026-12-17T11:38:42.749Z",
-      "lastSuccessAt": "2026-12-17T11:38:42.749Z"
+      "checkedAt": "2026-12-17T16:32:55.216Z",
+      "lastSuccessAt": "2026-12-17T16:32:55.216Z"
     },
     "Eurostat": {
       "status": "fresh",
       "coverage": "complete",
-      "checkedAt": "2026-12-17T11:38:44.294Z",
-      "lastSuccessAt": "2026-12-17T11:38:44.294Z"
+      "checkedAt": "2026-12-17T16:32:57.277Z",
+      "lastSuccessAt": "2026-12-17T16:32:57.277Z"
     },
     "ECB": {
       "status": "fresh",
       "coverage": "complete",
-      "checkedAt": "2026-12-17T11:38:42.736Z",
-      "lastSuccessAt": "2026-12-17T11:38:42.736Z"
+      "checkedAt": "2026-12-17T16:32:55.830Z",
+      "lastSuccessAt": "2026-12-17T16:32:55.830Z"
     }
   },
   "events": [
@@ -68,17 +68,6 @@
       "kind": "unknown-time",
       "sortAt": 1797462000000,
       "expiresAt": 1797548400000
-    },
-    {
-      "source": "ECB",
-      "type": "ecbConference",
-      "name": "EBC – konferencja prasowa",
-      "category": "EBC",
-      "date": "2026-12-17",
-      "impact": "high",
-      "kind": "timed",
-      "sortAt": 1797515100000,
-      "expiresAt": 1797515100000
     },
     {
       "source": "BEA",
