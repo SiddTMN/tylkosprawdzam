@@ -1,12 +1,12 @@
 {
   "schemaVersion": 3,
   "source": "official-macro",
-  "generatedAt": "2026-12-16T21:43:23.533Z",
+  "generatedAt": "2026-12-17T02:23:10.254Z",
   "queryTimezone": "UTC",
   "displayTimezone": "Europe/Warsaw",
   "range": {
-    "from": "2026-12-16",
-    "to": "2026-12-30"
+    "from": "2026-12-17",
+    "to": "2026-12-31"
   },
   "sources": {
     "BLS": {
@@ -18,46 +18,35 @@
     "BEA": {
       "status": "partial",
       "coverage": "limited",
-      "checkedAt": "2026-12-16T21:43:21.591Z",
-      "lastSuccessAt": "2026-12-16T21:43:21.591Z"
+      "checkedAt": "2026-12-17T02:23:08.083Z",
+      "lastSuccessAt": "2026-12-17T02:23:08.083Z"
     },
     "FederalReserve": {
       "status": "fresh",
       "coverage": "complete",
-      "checkedAt": "2026-12-16T21:43:21.487Z",
-      "lastSuccessAt": "2026-12-16T21:43:21.487Z"
+      "checkedAt": "2026-12-17T02:23:08.163Z",
+      "lastSuccessAt": "2026-12-17T02:23:08.163Z"
     },
     "TreasuryDirect": {
       "status": "fresh",
       "coverage": "limited",
-      "checkedAt": "2026-12-16T21:43:22.021Z",
-      "lastSuccessAt": "2026-12-16T21:43:22.021Z"
+      "checkedAt": "2026-12-17T02:23:08.566Z",
+      "lastSuccessAt": "2026-12-17T02:23:08.566Z"
     },
     "Eurostat": {
       "status": "fresh",
       "coverage": "complete",
-      "checkedAt": "2026-12-16T21:43:23.533Z",
-      "lastSuccessAt": "2026-12-16T21:43:23.533Z"
+      "checkedAt": "2026-12-17T02:23:10.254Z",
+      "lastSuccessAt": "2026-12-17T02:23:10.254Z"
     },
     "ECB": {
       "status": "fresh",
       "coverage": "complete",
-      "checkedAt": "2026-12-16T21:43:22.277Z",
-      "lastSuccessAt": "2026-12-16T21:43:22.277Z"
+      "checkedAt": "2026-12-17T02:23:08.592Z",
+      "lastSuccessAt": "2026-12-17T02:23:08.592Z"
     }
   },
   "events": [
-    {
-      "source": "Eurostat",
-      "type": "euroTrade",
-      "name": "International trade in goods",
-      "category": "Eurostat",
-      "date": "2026-12-16",
-      "impact": "medium",
-      "kind": "unknown-time",
-      "sortAt": 1797375600000,
-      "expiresAt": 1797462000000
-    },
     {
       "source": "Eurostat",
       "type": "hicp",
