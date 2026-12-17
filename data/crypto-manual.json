@@ -141,6 +141,160 @@
       "sourceUrl": "https://stellar.org/events/stellar-house/accra",
       "verifiedAt": "2026-12-10T08:28:42Z",
       "origin": "manual"
+    },
+    {
+      "id": "btc-eth-2026-12-18",
+      "assets": [
+        "BTC",
+        "ETH"
+      ],
+      "title": "Tygodniowe wygaśnięcie opcji BTC i ETH",
+      "description": "Rozliczenie opcji na Deribit o 09:00 czasu polskiego. Zamykanie i przenoszenie pozycji może zwiększyć zmienność.",
+      "period": {
+        "precision": "day",
+        "date": "2026-12-18"
+      },
+      "startsAt": "2026-12-18T08:00:00Z",
+      "impact": "medium",
+      "confidence": "confirmed",
+      "status": "planned",
+      "sourceUrl": "https://www.f1ow.com/options/btc/expiry/2026-12-18",
+      "verifiedAt": "2026-12-17T11:14:52Z",
+      "origin": "manual"
+    },
+    {
+      "id": "btc-eth-2026-12-25",
+      "assets": [
+        "BTC",
+        "ETH"
+      ],
+      "title": "Kwartalne wygaśnięcie opcji BTC i ETH",
+      "description": "Rozliczenie opcji na Deribit o 09:00 czasu polskiego. Zamykanie i przenoszenie pozycji może zwiększyć zmienność.",
+      "period": {
+        "precision": "day",
+        "date": "2026-12-25"
+      },
+      "startsAt": "2026-12-25T08:00:00Z",
+      "impact": "high",
+      "confidence": "confirmed",
+      "status": "planned",
+      "sourceUrl": "https://www.f1ow.com/options/btc/expiry/2026-12-25",
+      "verifiedAt": "2026-12-17T11:14:52Z",
+      "origin": "manual"
+    },
+    {
+      "id": "dot-2027-01-10",
+      "assets": [
+        "DOT"
+      ],
+      "title": "Zakończenie sprzedaży Coretime #30",
+      "description": "Warto porównać liczbę nowych zakupów i odnowień oraz sumę wydanych DOT z poprzednią rundą.",
+      "period": {
+        "precision": "day",
+        "date": "2027-01-10"
+      },
+      "startsAt": null,
+      "impact": "medium",
+      "confidence": "confirmed",
+      "status": "planned",
+      "sourceUrl": "https://polkadot.subsquare.io/coretime/sales",
+      "verifiedAt": "2026-12-17T11:14:52Z",
+      "origin": "manual"
+    },
+    {
+      "id": "ath-2027-01-12",
+      "assets": [
+        "ATH"
+      ],
+      "title": "Odblokowanie tokenów ATH",
+      "description": "Według harmonogramu odblokowanych ma zostać około 471 mln ATH, czyli 1,1% całkowitej podaży.",
+      "period": {
+        "precision": "day",
+        "date": "2027-01-12"
+      },
+      "startsAt": null,
+      "impact": "high",
+      "confidence": "expected",
+      "status": "planned",
+      "sourceUrl": "https://app.tokenomics.com/tokenomics/aethir/unlocks",
+      "verifiedAt": "2026-12-17T11:14:52Z",
+      "origin": "manual"
+    },
+    {
+      "id": "dot-2027-02-07",
+      "assets": [
+        "DOT"
+      ],
+      "title": "Zakończenie sprzedaży Coretime #31",
+      "description": "Termin szacowany na podstawie 28-dniowego cyklu. Warto porównać liczbę nowych zakupów i odnowień oraz sumę wydanych DOT z poprzednią rundą.",
+      "period": {
+        "precision": "day",
+        "date": "2027-02-07"
+      },
+      "startsAt": null,
+      "impact": "medium",
+      "confidence": "expected",
+      "status": "planned",
+      "sourceUrl": "https://polkadot.subsquare.io/coretime/sales",
+      "verifiedAt": "2026-12-17T11:14:52Z",
+      "origin": "manual"
+    },
+    {
+      "id": "ath-2027-02-12",
+      "assets": [
+        "ATH"
+      ],
+      "title": "Odblokowanie tokenów ATH",
+      "description": "Planowana miesięczna transza tokenów. Odblokowanie umożliwia sprzedaż, ale jej nie przesądza.",
+      "period": {
+        "precision": "day",
+        "date": "2027-02-12"
+      },
+      "startsAt": null,
+      "impact": "high",
+      "confidence": "expected",
+      "status": "planned",
+      "sourceUrl": "https://app.tokenomics.com/tokenomics/aethir/unlocks",
+      "verifiedAt": "2026-12-17T11:14:52Z",
+      "origin": "manual"
+    },
+    {
+      "id": "dot-2027-03-07",
+      "assets": [
+        "DOT"
+      ],
+      "title": "Zakończenie sprzedaży Coretime #32",
+      "description": "Termin szacowany na podstawie 28-dniowego cyklu. Warto porównać liczbę nowych zakupów i odnowień oraz sumę wydanych DOT z poprzednią rundą.",
+      "period": {
+        "precision": "day",
+        "date": "2027-03-07"
+      },
+      "startsAt": null,
+      "impact": "medium",
+      "confidence": "expected",
+      "status": "planned",
+      "sourceUrl": "https://polkadot.subsquare.io/coretime/sales",
+      "verifiedAt": "2026-12-17T11:14:52Z",
+      "origin": "manual"
+    },
+    {
+      "id": "ath-2027-03-12",
+      "assets": [
+        "ATH"
+      ],
+      "title": "Odblokowanie tokenów ATH",
+      "description": "Planowana miesięczna transza tokenów. Odblokowanie umożliwia sprzedaż, ale jej nie przesądza.",
+      "period": {
+        "precision": "day",
+        "date": "2027-03-12"
+      },
+      "startsAt": null,
+      "impact": "high",
+      "confidence": "expected",
+      "status": "planned",
+      "sourceUrl": "https://app.tokenomics.com/tokenomics/aethir/unlocks",
+      "verifiedAt": "2026-12-17T11:14:52Z",
+      "origin": "manual"
     }
   ]
 }
