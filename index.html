@@ -7,6 +7,21 @@
     <title>tylkosprawdzam.</title>
 
     <link rel="stylesheet" href="css/style.css">
+    <style>
+        @media(min-width:1100px){
+            .news-panels { grid-template-columns: minmax(0,1fr) minmax(0,1fr) minmax(0,1.14fr) }
+            .news-item { padding:15px 14px; gap:6px }
+        }
+        @media(max-width:1099px){ .market-report {grid-column:1/-1} }
+        .market-report.expanded {grid-column:1/-1}
+        .market-report button {background:var(--panel-hover);color:var(--text);border:1px solid var(--border);padding:7px 10px;border-radius:6px;cursor:pointer}
+        #report-body {max-height:390px;overflow:auto;overflow-wrap:anywhere;padding:0 20px;font-size:14px;line-height:1.6;color:#c6cedb}
+        #report-body strong {color:var(--text)}
+        #report-body a {color:#a7b3ff;text-decoration:underline;text-underline-offset:3px}
+        .expanded #report-body {max-height:none;max-width:84ch;align-self:center}
+        #report-status {margin-top:auto;color:#a6afbf}
+        #report-status.warning {color:var(--yellow)}
+    </style>
 </head>
 
 <body>
@@ -210,6 +225,17 @@
                     </div>
                     <a class="news-source" href="https://www.bbc.com/news/world" target="_blank" rel="noopener noreferrer">źródło: BBC News · RSS przez rss2json</a>
                 </section>
+                <section class="panel news-panel market-report">
+                    <div class="panel-header">
+                        <div>
+                            <span class="eyebrow">Meganne</span>
+                            <h2>analiza rynków</h2>
+                        </div>
+                        <button type="button" aria-expanded="false" aria-controls="report-body">Rozwiń</button>
+                    </div>
+                    <div id="report-body" tabindex="0" role="region" aria-label="Raport rynku"></div>
+                    <div class="news-source" role="status" id="report-status">pobieranie raportu…</div>
+                </section>
             </div>
 
 
@@ -335,5 +361,59 @@
     <script src="js/snapshot.js"></script>
     <script src="js/global-markets.js"></script>
 
+    <script>
+    (() => {
+        const panel = document.querySelector('.market-report');
+        const button = panel.querySelector('button');
+        const body = document.getElementById('report-body');
+        const status = document.getElementById('report-status');
+        button.onclick = () => {
+            const open = panel.classList.toggle('expanded');
+            button.setAttribute('aria-expanded', String(open));
+            button.textContent = open ? 'Zwiń' : 'Rozwiń';
+            panel.scrollIntoView({block:'start'});
+        };
+        function paragraph(text) {
+            const p = document.createElement('p');
+            const tokens = /\*\*(.+?)\*\*|\[([^\]]+)\]\((https:\/\/[^\s)]+)\)/g;
+            let pos = 0;
+            for (const match of text.matchAll(tokens)) {
+                p.append(text.slice(pos,match.index));
+                const el = document.createElement(match[1] ? 'strong' : 'a');
+                el.textContent = match[1] || match[2];
+                if (match[3]) {
+                    el.href = match[3];
+                    el.target = '_blank';
+                    el.rel = 'noopener noreferrer';
+                }
+                p.append(el);
+                pos = match.index + match[0].length;
+            }
+            p.append(text.slice(pos));
+            return p;
+        }
+        let last = 0;
+        async function refreshReport() {
+            try {
+                const res = await fetch('./data/market-report.json',{cache:'no-store',signal:AbortSignal.timeout(15000)});
+                if (!res.ok) throw Error();
+                const {updatedAt,report} = await res.json();
+                const time = Date.parse(updatedAt);
+                if (!time || time < last || time > Date.now()+300000 || typeof report !== 'string' || !report.trim()) throw Error();
+                if (last !== time) body.replaceChildren(...report.trim().split(/\n\s*\n/).map(paragraph));
+                last = time;
+                const stale = Date.now()-time > 24*3600000;
+                status.classList.toggle('warning', stale);
+                status.textContent = (stale ? 'Raport sprzed ponad 24 h · ' : 'Aktualizacja · ') +
+                    new Date(time).toLocaleString('pl-PL',{dateStyle:'short',timeStyle:'short',timeZone:'Europe/Warsaw'}) + ' · Warszawa';
+            } catch {
+                status.classList.add('warning');
+                status.textContent = last ? 'Nie udało się odświeżyć · wyświetlono poprzedni raport' : 'Raport chwilowo niedostępny';
+            }
+        }
+        refreshReport();
+        setInterval(refreshReport, 900000);
+    })();
+    </script>
 </body>
 </html>
