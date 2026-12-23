@@ -1,12 +1,12 @@
 {
   "schemaVersion": 3,
   "source": "official-macro",
-  "generatedAt": "2026-12-22T21:57:15.095Z",
+  "generatedAt": "2026-12-23T02:18:30.878Z",
   "queryTimezone": "UTC",
   "displayTimezone": "Europe/Warsaw",
   "range": {
-    "from": "2026-12-22",
-    "to": "2027-01-05"
+    "from": "2026-12-23",
+    "to": "2027-01-06"
   },
   "sources": {
     "BLS": {
@@ -18,32 +18,32 @@
     "BEA": {
       "status": "partial",
       "coverage": "limited",
-      "checkedAt": "2026-12-22T21:57:13.473Z",
-      "lastSuccessAt": "2026-12-22T21:57:13.473Z"
+      "checkedAt": "2026-12-23T02:18:28.862Z",
+      "lastSuccessAt": "2026-12-23T02:18:28.862Z"
     },
     "FederalReserve": {
       "status": "fresh",
       "coverage": "complete",
-      "checkedAt": "2026-12-22T21:57:13.221Z",
-      "lastSuccessAt": "2026-12-22T21:57:13.221Z"
+      "checkedAt": "2026-12-23T02:18:28.938Z",
+      "lastSuccessAt": "2026-12-23T02:18:28.938Z"
     },
     "TreasuryDirect": {
       "status": "partial",
       "coverage": "limited",
-      "checkedAt": "2026-12-22T21:57:13.359Z",
-      "lastSuccessAt": "2026-12-22T21:57:13.359Z"
+      "checkedAt": "2026-12-23T02:18:28.943Z",
+      "lastSuccessAt": "2026-12-23T02:18:28.943Z"
     },
     "Eurostat": {
       "status": "fresh",
       "coverage": "complete",
-      "checkedAt": "2026-12-22T21:57:15.095Z",
-      "lastSuccessAt": "2026-12-22T21:57:15.095Z"
+      "checkedAt": "2026-12-23T02:18:30.878Z",
+      "lastSuccessAt": "2026-12-23T02:18:30.878Z"
     },
     "ECB": {
       "status": "fresh",
       "coverage": "complete",
-      "checkedAt": "2026-12-22T21:57:14.030Z",
-      "lastSuccessAt": "2026-12-22T21:57:14.030Z"
+      "checkedAt": "2026-12-23T02:18:29.397Z",
+      "lastSuccessAt": "2026-12-23T02:18:29.397Z"
     }
   },
   "events": [
@@ -68,6 +68,17 @@
       "kind": "timed",
       "sortAt": 1798657200000,
       "expiresAt": 1798657200000
+    },
+    {
+      "source": "Eurostat",
+      "type": "hicp",
+      "name": "Flash estimate inflation euro area",
+      "category": "Eurostat",
+      "date": "2027-01-06",
+      "impact": "high",
+      "kind": "unknown-time",
+      "sortAt": 1799190000000,
+      "expiresAt": 1799276400000
     }
   ]
 }
