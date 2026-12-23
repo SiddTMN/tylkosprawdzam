@@ -1,7 +1,7 @@
 {
   "schemaVersion": 3,
   "source": "official-macro",
-  "generatedAt": "2026-12-23T09:57:18.874Z",
+  "generatedAt": "2026-12-23T17:16:04.112Z",
   "queryTimezone": "UTC",
   "displayTimezone": "Europe/Warsaw",
   "range": {
@@ -18,45 +18,88 @@
     "BEA": {
       "status": "partial",
       "coverage": "limited",
-      "checkedAt": "2026-12-23T09:57:17.135Z",
-      "lastSuccessAt": "2026-12-23T09:57:17.135Z"
+      "checkedAt": "2026-12-23T17:16:02.330Z",
+      "lastSuccessAt": "2026-12-23T17:16:02.330Z"
     },
     "FederalReserve": {
       "status": "fresh",
       "coverage": "complete",
-      "checkedAt": "2026-12-23T09:57:17.054Z",
-      "lastSuccessAt": "2026-12-23T09:57:17.054Z"
+      "checkedAt": "2026-12-23T17:16:02.278Z",
+      "lastSuccessAt": "2026-12-23T17:16:02.278Z"
     },
     "TreasuryDirect": {
-      "status": "partial",
+      "status": "fresh",
       "coverage": "limited",
-      "checkedAt": "2026-12-23T09:57:17.145Z",
-      "lastSuccessAt": "2026-12-23T09:57:17.145Z"
+      "checkedAt": "2026-12-23T17:16:02.292Z",
+      "lastSuccessAt": "2026-12-23T17:16:02.292Z"
     },
     "Eurostat": {
       "status": "fresh",
       "coverage": "complete",
-      "checkedAt": "2026-12-23T09:57:18.874Z",
-      "lastSuccessAt": "2026-12-23T09:57:18.874Z"
+      "checkedAt": "2026-12-23T17:16:04.112Z",
+      "lastSuccessAt": "2026-12-23T17:16:04.112Z"
     },
     "ECB": {
       "status": "fresh",
       "coverage": "complete",
-      "checkedAt": "2026-12-23T09:57:17.674Z",
-      "lastSuccessAt": "2026-12-23T09:57:17.674Z"
+      "checkedAt": "2026-12-23T17:16:02.777Z",
+      "lastSuccessAt": "2026-12-23T17:16:02.777Z"
     }
   },
   "events": [
     {
-      "source": "BEA",
-      "type": "pce",
-      "name": "PCE · Personal Income and Outlays, November 2026",
-      "category": "BEA",
-      "date": "2026-12-23",
-      "impact": "high",
+      "source": "TreasuryDirect",
+      "id": "TreasuryDirect:91282CSC6:2026-12-28",
+      "name": "US Treasury 2Y Auction",
+      "category": "TreasuryDirect · potwierdzona",
+      "impact": "medium",
       "kind": "timed",
-      "sortAt": 1798032600000,
-      "expiresAt": 1798032600000
+      "sortAt": 1798475400000,
+      "expiresAt": 1798475400000,
+      "cusip": "91282CSC6",
+      "securityType": "Note",
+      "originalTerm": "2-Year",
+      "remainingTerm": "2-Year",
+      "reopening": false,
+      "auctionDate": "2026-12-28",
+      "settlementDate": "2026-12-31",
+      "announcementDate": "2026-12-23",
+      "maturityDate": "2028-12-31",
+      "confirmation": "announced",
+      "timeZone": "America/New_York",
+      "timeBasis": "competitive-bid-close",
+      "competitiveClose": "11:30",
+      "noncompetitiveClose": "11:00",
+      "offeringAmount": "69000000000",
+      "announcementUrl": "https://www.treasurydirect.gov/instit/annceresult/press/preanre/2026/A_20261223_4.pdf",
+      "tenorEvidence": null
+    },
+    {
+      "source": "TreasuryDirect",
+      "id": "TreasuryDirect:91282CSD4:2026-12-28",
+      "name": "US Treasury 5Y Auction",
+      "category": "TreasuryDirect · potwierdzona",
+      "impact": "medium",
+      "kind": "timed",
+      "sortAt": 1798480800000,
+      "expiresAt": 1798480800000,
+      "cusip": "91282CSD4",
+      "securityType": "Note",
+      "originalTerm": "5-Year",
+      "remainingTerm": "5-Year",
+      "reopening": false,
+      "auctionDate": "2026-12-28",
+      "settlementDate": "2026-12-31",
+      "announcementDate": "2026-12-23",
+      "maturityDate": "2031-12-31",
+      "confirmation": "announced",
+      "timeZone": "America/New_York",
+      "timeBasis": "competitive-bid-close",
+      "competitiveClose": "13:00",
+      "noncompetitiveClose": "12:00",
+      "offeringAmount": "70000000000",
+      "announcementUrl": "https://www.treasurydirect.gov/instit/annceresult/press/preanre/2026/A_20261223_5.pdf",
+      "tenorEvidence": null
     },
     {
       "source": "FederalReserve",
