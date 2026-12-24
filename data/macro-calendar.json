@@ -1,12 +1,12 @@
 {
   "schemaVersion": 3,
   "source": "official-macro",
-  "generatedAt": "2026-12-23T21:58:09.548Z",
+  "generatedAt": "2026-12-24T02:37:20.431Z",
   "queryTimezone": "UTC",
   "displayTimezone": "Europe/Warsaw",
   "range": {
-    "from": "2026-12-23",
-    "to": "2027-01-06"
+    "from": "2026-12-24",
+    "to": "2027-01-07"
   },
   "sources": {
     "BLS": {
@@ -16,34 +16,34 @@
       "lastSuccessAt": null
     },
     "BEA": {
-      "status": "partial",
-      "coverage": "limited",
-      "checkedAt": "2026-12-23T21:58:07.890Z",
-      "lastSuccessAt": "2026-12-23T21:58:07.890Z"
+      "status": "fresh",
+      "coverage": "complete",
+      "checkedAt": "2026-12-24T02:37:18.661Z",
+      "lastSuccessAt": "2026-12-24T02:37:18.661Z"
     },
     "FederalReserve": {
       "status": "fresh",
       "coverage": "complete",
-      "checkedAt": "2026-12-23T21:58:07.858Z",
-      "lastSuccessAt": "2026-12-23T21:58:07.858Z"
+      "checkedAt": "2026-12-24T02:37:18.461Z",
+      "lastSuccessAt": "2026-12-24T02:37:18.461Z"
     },
     "TreasuryDirect": {
       "status": "fresh",
       "coverage": "limited",
-      "checkedAt": "2026-12-23T21:58:07.706Z",
-      "lastSuccessAt": "2026-12-23T21:58:07.706Z"
+      "checkedAt": "2026-12-24T02:37:18.433Z",
+      "lastSuccessAt": "2026-12-24T02:37:18.433Z"
     },
     "Eurostat": {
       "status": "fresh",
       "coverage": "complete",
-      "checkedAt": "2026-12-23T21:58:09.547Z",
-      "lastSuccessAt": "2026-12-23T21:58:09.547Z"
+      "checkedAt": "2026-12-24T02:37:20.431Z",
+      "lastSuccessAt": "2026-12-24T02:37:20.431Z"
     },
     "ECB": {
       "status": "fresh",
       "coverage": "complete",
-      "checkedAt": "2026-12-23T21:58:08.057Z",
-      "lastSuccessAt": "2026-12-23T21:58:08.057Z"
+      "checkedAt": "2026-12-24T02:37:18.963Z",
+      "lastSuccessAt": "2026-12-24T02:37:18.963Z"
     }
   },
   "events": [
@@ -122,6 +122,28 @@
       "kind": "unknown-time",
       "sortAt": 1799190000000,
       "expiresAt": 1799276400000
+    },
+    {
+      "source": "Eurostat",
+      "type": "ppi",
+      "name": "Industrial producer prices, domestic market",
+      "category": "Eurostat",
+      "date": "2027-01-07",
+      "impact": "medium",
+      "kind": "unknown-time",
+      "sortAt": 1799276400000,
+      "expiresAt": 1799362800000
+    },
+    {
+      "source": "BEA",
+      "type": "usTrade",
+      "name": "U.S. International Trade in Goods and Services, November 2026",
+      "category": "BEA",
+      "date": "2027-01-07",
+      "impact": "medium",
+      "kind": "timed",
+      "sortAt": 1799328600000,
+      "expiresAt": 1799328600000
     }
   ]
 }
