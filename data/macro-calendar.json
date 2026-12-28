@@ -1,7 +1,7 @@
 {
   "schemaVersion": 3,
   "source": "official-macro",
-  "generatedAt": "2026-12-28T17:47:20.746Z",
+  "generatedAt": "2026-12-28T20:07:23.921Z",
   "queryTimezone": "UTC",
   "displayTimezone": "Europe/Warsaw",
   "range": {
@@ -18,62 +18,35 @@
     "BEA": {
       "status": "fresh",
       "coverage": "complete",
-      "checkedAt": "2026-12-28T17:47:18.822Z",
-      "lastSuccessAt": "2026-12-28T17:47:18.822Z"
+      "checkedAt": "2026-12-28T20:07:22.251Z",
+      "lastSuccessAt": "2026-12-28T20:07:22.251Z"
     },
     "FederalReserve": {
       "status": "fresh",
       "coverage": "complete",
-      "checkedAt": "2026-12-28T17:47:18.791Z",
-      "lastSuccessAt": "2026-12-28T17:47:18.791Z"
+      "checkedAt": "2026-12-28T20:07:22.186Z",
+      "lastSuccessAt": "2026-12-28T20:07:22.186Z"
     },
     "TreasuryDirect": {
       "status": "fresh",
       "coverage": "limited",
-      "checkedAt": "2026-12-28T17:47:18.793Z",
-      "lastSuccessAt": "2026-12-28T17:47:18.793Z"
+      "checkedAt": "2026-12-28T20:07:22.190Z",
+      "lastSuccessAt": "2026-12-28T20:07:22.190Z"
     },
     "Eurostat": {
       "status": "fresh",
       "coverage": "complete",
-      "checkedAt": "2026-12-28T17:47:20.746Z",
-      "lastSuccessAt": "2026-12-28T17:47:20.746Z"
+      "checkedAt": "2026-12-28T20:07:23.921Z",
+      "lastSuccessAt": "2026-12-28T20:07:23.921Z"
     },
     "ECB": {
       "status": "fresh",
       "coverage": "complete",
-      "checkedAt": "2026-12-28T17:47:19.260Z",
-      "lastSuccessAt": "2026-12-28T17:47:19.260Z"
+      "checkedAt": "2026-12-28T20:07:22.632Z",
+      "lastSuccessAt": "2026-12-28T20:07:22.632Z"
     }
   },
   "events": [
-    {
-      "source": "TreasuryDirect",
-      "id": "TreasuryDirect:91282CSD4:2026-12-28",
-      "name": "US Treasury 5Y Auction",
-      "category": "TreasuryDirect · potwierdzona",
-      "impact": "medium",
-      "kind": "timed",
-      "sortAt": 1798480800000,
-      "expiresAt": 1798480800000,
-      "cusip": "91282CSD4",
-      "securityType": "Note",
-      "originalTerm": "5-Year",
-      "remainingTerm": "5-Year",
-      "reopening": false,
-      "auctionDate": "2026-12-28",
-      "settlementDate": "2026-12-31",
-      "announcementDate": "2026-12-23",
-      "maturityDate": "2031-12-31",
-      "confirmation": "announced",
-      "timeZone": "America/New_York",
-      "timeBasis": "competitive-bid-close",
-      "competitiveClose": "13:00",
-      "noncompetitiveClose": "12:00",
-      "offeringAmount": "70000000000",
-      "announcementUrl": "https://www.treasurydirect.gov/instit/annceresult/press/preanre/2026/A_20261223_5.pdf",
-      "tenorEvidence": null
-    },
     {
       "source": "FederalReserve",
       "type": "fomcMinutes",
