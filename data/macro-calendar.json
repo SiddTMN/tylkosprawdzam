@@ -1,7 +1,7 @@
 {
   "schemaVersion": 3,
   "source": "official-macro",
-  "generatedAt": "2026-12-30T15:07:38.170Z",
+  "generatedAt": "2026-12-30T20:05:55.977Z",
   "queryTimezone": "UTC",
   "displayTimezone": "Europe/Warsaw",
   "range": {
@@ -18,46 +18,35 @@
     "BEA": {
       "status": "fresh",
       "coverage": "complete",
-      "checkedAt": "2026-12-30T15:07:36.395Z",
-      "lastSuccessAt": "2026-12-30T15:07:36.395Z"
+      "checkedAt": "2026-12-30T20:05:54.238Z",
+      "lastSuccessAt": "2026-12-30T20:05:54.238Z"
     },
     "FederalReserve": {
       "status": "fresh",
       "coverage": "complete",
-      "checkedAt": "2026-12-30T15:07:36.403Z",
-      "lastSuccessAt": "2026-12-30T15:07:36.403Z"
+      "checkedAt": "2026-12-30T20:05:54.247Z",
+      "lastSuccessAt": "2026-12-30T20:05:54.247Z"
     },
     "TreasuryDirect": {
       "status": "fresh",
       "coverage": "limited",
-      "checkedAt": "2026-12-30T15:07:36.447Z",
-      "lastSuccessAt": "2026-12-30T15:07:36.447Z"
+      "checkedAt": "2026-12-30T20:05:54.303Z",
+      "lastSuccessAt": "2026-12-30T20:05:54.303Z"
     },
     "Eurostat": {
       "status": "fresh",
       "coverage": "complete",
-      "checkedAt": "2026-12-30T15:07:38.170Z",
-      "lastSuccessAt": "2026-12-30T15:07:38.170Z"
+      "checkedAt": "2026-12-30T20:05:55.977Z",
+      "lastSuccessAt": "2026-12-30T20:05:55.977Z"
     },
     "ECB": {
       "status": "fresh",
       "coverage": "complete",
-      "checkedAt": "2026-12-30T15:07:36.919Z",
-      "lastSuccessAt": "2026-12-30T15:07:36.919Z"
+      "checkedAt": "2026-12-30T20:05:54.883Z",
+      "lastSuccessAt": "2026-12-30T20:05:54.883Z"
     }
   },
   "events": [
-    {
-      "source": "FederalReserve",
-      "type": "fomcMinutes",
-      "name": "Protokół FOMC",
-      "category": "Fed",
-      "date": "2026-12-30",
-      "impact": "medium",
-      "kind": "timed",
-      "sortAt": 1798657200000,
-      "expiresAt": 1798657200000
-    },
     {
       "source": "Eurostat",
       "type": "hicp",
