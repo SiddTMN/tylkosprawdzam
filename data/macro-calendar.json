@@ -1,7 +1,7 @@
 {
   "schemaVersion": 3,
   "source": "official-macro",
-  "generatedAt": "2026-12-31T10:52:22.108Z",
+  "generatedAt": "2026-12-31T18:44:13.238Z",
   "queryTimezone": "UTC",
   "displayTimezone": "Europe/Warsaw",
   "range": {
@@ -18,32 +18,32 @@
     "BEA": {
       "status": "fresh",
       "coverage": "complete",
-      "checkedAt": "2026-12-31T10:52:19.827Z",
-      "lastSuccessAt": "2026-12-31T10:52:19.827Z"
+      "checkedAt": "2026-12-31T18:44:11.527Z",
+      "lastSuccessAt": "2026-12-31T18:44:11.527Z"
     },
     "FederalReserve": {
       "status": "fresh",
       "coverage": "complete",
-      "checkedAt": "2026-12-31T10:52:19.890Z",
-      "lastSuccessAt": "2026-12-31T10:52:19.890Z"
+      "checkedAt": "2026-12-31T18:44:11.584Z",
+      "lastSuccessAt": "2026-12-31T18:44:11.584Z"
     },
     "TreasuryDirect": {
-      "status": "fresh",
+      "status": "partial",
       "coverage": "limited",
-      "checkedAt": "2026-12-31T10:52:19.885Z",
-      "lastSuccessAt": "2026-12-31T10:52:19.885Z"
+      "checkedAt": "2026-12-31T18:44:12.041Z",
+      "lastSuccessAt": "2026-12-31T18:44:12.041Z"
     },
     "Eurostat": {
       "status": "fresh",
       "coverage": "complete",
-      "checkedAt": "2026-12-31T10:52:22.108Z",
-      "lastSuccessAt": "2026-12-31T10:52:22.108Z"
+      "checkedAt": "2026-12-31T18:44:13.238Z",
+      "lastSuccessAt": "2026-12-31T18:44:13.238Z"
     },
     "ECB": {
       "status": "fresh",
       "coverage": "complete",
-      "checkedAt": "2026-12-31T10:52:20.398Z",
-      "lastSuccessAt": "2026-12-31T10:52:20.398Z"
+      "checkedAt": "2026-12-31T18:44:12.001Z",
+      "lastSuccessAt": "2026-12-31T18:44:12.001Z"
     }
   },
   "events": [
@@ -79,6 +79,66 @@
       "kind": "timed",
       "sortAt": 1799328600000,
       "expiresAt": 1799328600000
+    },
+    {
+      "source": "TreasuryDirect",
+      "id": "TreasuryDirect:91282CRX1:2027-01-12",
+      "name": "US Treasury 10Y Auction (reopening)",
+      "category": "TreasuryDirect · wstępny termin",
+      "impact": "high",
+      "kind": "unknown-time",
+      "sortAt": 1799708400000,
+      "expiresAt": 1799794800000,
+      "cusip": "91282CRX1",
+      "securityType": "Note",
+      "originalTerm": "10-Year",
+      "remainingTerm": "9-Year 10-Month",
+      "reopening": true,
+      "auctionDate": "2027-01-12",
+      "settlementDate": "2027-01-15",
+      "announcementDate": "2027-01-07",
+      "maturityDate": null,
+      "confirmation": "tentative",
+      "timeZone": "America/New_York",
+      "timeBasis": "unconfirmed",
+      "competitiveClose": null,
+      "noncompetitiveClose": null,
+      "offeringAmount": null,
+      "announcementUrl": null,
+      "tenorEvidence": {
+        "source": "FiscalData",
+        "issueDate": "2026-11-16"
+      }
+    },
+    {
+      "source": "TreasuryDirect",
+      "id": "TreasuryDirect:912810UY2:2027-01-13",
+      "name": "US Treasury 30Y Auction (reopening)",
+      "category": "TreasuryDirect · wstępny termin",
+      "impact": "high",
+      "kind": "unknown-time",
+      "sortAt": 1799794800000,
+      "expiresAt": 1799881200000,
+      "cusip": "912810UY2",
+      "securityType": "Bond",
+      "originalTerm": "30-Year",
+      "remainingTerm": "29-Year 10-Month",
+      "reopening": true,
+      "auctionDate": "2027-01-13",
+      "settlementDate": "2027-01-15",
+      "announcementDate": "2027-01-07",
+      "maturityDate": null,
+      "confirmation": "tentative",
+      "timeZone": "America/New_York",
+      "timeBasis": "unconfirmed",
+      "competitiveClose": null,
+      "noncompetitiveClose": null,
+      "offeringAmount": null,
+      "announcementUrl": null,
+      "tenorEvidence": {
+        "source": "FiscalData",
+        "issueDate": "2026-11-16"
+      }
     }
   ]
 }
