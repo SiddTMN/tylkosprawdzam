@@ -1,7 +1,7 @@
 {
   "schemaVersion": 3,
   "source": "official-macro",
-  "generatedAt": "2026-12-31T08:07:28.788Z",
+  "generatedAt": "2026-12-31T10:52:22.108Z",
   "queryTimezone": "UTC",
   "displayTimezone": "Europe/Warsaw",
   "range": {
@@ -18,32 +18,32 @@
     "BEA": {
       "status": "fresh",
       "coverage": "complete",
-      "checkedAt": "2026-12-31T08:07:27.146Z",
-      "lastSuccessAt": "2026-12-31T08:07:27.146Z"
+      "checkedAt": "2026-12-31T10:52:19.827Z",
+      "lastSuccessAt": "2026-12-31T10:52:19.827Z"
     },
     "FederalReserve": {
       "status": "fresh",
       "coverage": "complete",
-      "checkedAt": "2026-12-31T08:07:27.110Z",
-      "lastSuccessAt": "2026-12-31T08:07:27.110Z"
+      "checkedAt": "2026-12-31T10:52:19.890Z",
+      "lastSuccessAt": "2026-12-31T10:52:19.890Z"
     },
     "TreasuryDirect": {
       "status": "fresh",
       "coverage": "limited",
-      "checkedAt": "2026-12-31T08:07:27.159Z",
-      "lastSuccessAt": "2026-12-31T08:07:27.159Z"
+      "checkedAt": "2026-12-31T10:52:19.885Z",
+      "lastSuccessAt": "2026-12-31T10:52:19.885Z"
     },
     "Eurostat": {
       "status": "fresh",
       "coverage": "complete",
-      "checkedAt": "2026-12-31T08:07:28.788Z",
-      "lastSuccessAt": "2026-12-31T08:07:28.788Z"
+      "checkedAt": "2026-12-31T10:52:22.108Z",
+      "lastSuccessAt": "2026-12-31T10:52:22.108Z"
     },
     "ECB": {
       "status": "fresh",
       "coverage": "complete",
-      "checkedAt": "2026-12-31T08:07:27.997Z",
-      "lastSuccessAt": "2026-12-31T08:07:27.997Z"
+      "checkedAt": "2026-12-31T10:52:20.398Z",
+      "lastSuccessAt": "2026-12-31T10:52:20.398Z"
     }
   },
   "events": [
