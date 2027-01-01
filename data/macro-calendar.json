@@ -1,12 +1,12 @@
 {
   "schemaVersion": 3,
   "source": "official-macro",
-  "generatedAt": "2026-12-31T20:07:16.020Z",
+  "generatedAt": "2027-01-01T00:33:08.625Z",
   "queryTimezone": "UTC",
   "displayTimezone": "Europe/Warsaw",
   "range": {
-    "from": "2026-12-31",
-    "to": "2027-01-14"
+    "from": "2027-01-01",
+    "to": "2027-01-15"
   },
   "sources": {
     "BLS": {
@@ -18,32 +18,32 @@
     "BEA": {
       "status": "fresh",
       "coverage": "complete",
-      "checkedAt": "2026-12-31T20:07:14.041Z",
-      "lastSuccessAt": "2026-12-31T20:07:14.041Z"
+      "checkedAt": "2027-01-01T00:33:06.688Z",
+      "lastSuccessAt": "2027-01-01T00:33:06.688Z"
     },
     "FederalReserve": {
       "status": "fresh",
       "coverage": "complete",
-      "checkedAt": "2026-12-31T20:07:14.040Z",
-      "lastSuccessAt": "2026-12-31T20:07:14.040Z"
+      "checkedAt": "2027-01-01T00:33:06.594Z",
+      "lastSuccessAt": "2027-01-01T00:33:06.594Z"
     },
     "TreasuryDirect": {
       "status": "partial",
       "coverage": "limited",
-      "checkedAt": "2026-12-31T20:07:14.582Z",
-      "lastSuccessAt": "2026-12-31T20:07:14.582Z"
+      "checkedAt": "2027-01-01T00:33:07.040Z",
+      "lastSuccessAt": "2027-01-01T00:33:07.040Z"
     },
     "Eurostat": {
       "status": "fresh",
       "coverage": "complete",
-      "checkedAt": "2026-12-31T20:07:16.020Z",
-      "lastSuccessAt": "2026-12-31T20:07:16.020Z"
+      "checkedAt": "2027-01-01T00:33:08.625Z",
+      "lastSuccessAt": "2027-01-01T00:33:08.625Z"
     },
     "ECB": {
       "status": "fresh",
       "coverage": "complete",
-      "checkedAt": "2026-12-31T20:07:14.755Z",
-      "lastSuccessAt": "2026-12-31T20:07:14.755Z"
+      "checkedAt": "2027-01-01T00:33:06.918Z",
+      "lastSuccessAt": "2027-01-01T00:33:06.918Z"
     }
   },
   "events": [
@@ -139,6 +139,17 @@
         "source": "FiscalData",
         "issueDate": "2026-11-16"
       }
+    },
+    {
+      "source": "Eurostat",
+      "type": "euroTrade",
+      "name": "International trade in goods",
+      "category": "Eurostat",
+      "date": "2027-01-15",
+      "impact": "medium",
+      "kind": "unknown-time",
+      "sortAt": 1799967600000,
+      "expiresAt": 1800054000000
     }
   ]
 }
